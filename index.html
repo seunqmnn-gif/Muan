@@ -3,23 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>무안국제공항 AI 스마트 연계 모빌리티 프로토타입</title>
-  <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=v8yd4gsu3t"></script>
+  <title>무안국제공항 AI 스마트 연계 모빌리티 · 맞춤 경로 비교</title>
+  <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=v8yd4gsu3t&submodules=geocoder"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f3f6fb;
       --card: #ffffff;
-      --ink: #142033;
-      --muted: #5c6b82;
+      --ink: #111827;
+      --muted: #5b677a;
       --primary: #03c75a;
-      --primary-dark: #02a84c;
+      --primary-dark: #029e47;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
-      --border: #e2e8f0;
-      --warn-bg: #fffbeb;
-      --warn-border: #fcd34d;
+      --border: #dfe6f0;
+      --flat: #0d9488;
+      --walk: #7c3aed;
+      --fast: #2563eb;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -27,6 +30,7 @@
       color: var(--ink);
       line-height: 1.5;
     }
+
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #fff;
@@ -37,8 +41,10 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+
     header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
     header p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+
     .badge {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -47,16 +53,21 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
+
     .container {
-      max-width: 1380px;
+      max-width: 1440px;
       margin: 20px auto;
-      padding: 0 20px 32px;
+      padding: 0 20px 36px;
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 490px 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1024px) { .container { grid-template-columns: 1fr; } }
+
+    @media (max-width: 1080px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -65,6 +76,7 @@
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
       margin-bottom: 16px;
     }
+
     .panel-title {
       font-size: 1rem;
       font-weight: 700;
@@ -73,6 +85,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .step-num {
       width: 24px;
       height: 24px;
@@ -85,121 +98,306 @@
       justify-content: center;
       font-weight: 700;
     }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
-    select {
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"], select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       background: #fff;
       color: var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: #1e40af; }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 14px;
     }
-    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .chip-btn {
+
+    .preset-btn {
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--ink);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .ai-box { background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; }
-    .ai-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .ai-tag { background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-    .meta-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 700; color: #1e3a8a; margin: 8px 0; }
-    .route-steps { margin: 10px 0 0; padding-left: 18px; font-size: 0.88rem; }
-    .route-steps li { margin-bottom: 4px; }
-    .ai-reason { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd; font-size: 0.83rem; color: #1e40af; }
+
+    .preset-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
+
+    .origin-status {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .compare-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .compare-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .mode-fast { background: var(--fast); }
+    .mode-walk { background: var(--walk); }
+    .mode-flat { background: var(--flat); }
+
+    .compare-time {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .compare-sub {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .detail-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .metric-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .metric-item span {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .metric-item strong {
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .timeline li {
+      position: relative;
+      padding-left: 22px;
+      padding-bottom: 12px;
+      border-left: 2px solid #cbd5e1;
+      margin-left: 8px;
+      font-size: 0.86rem;
+    }
+
+    .timeline li:last-child {
+      border-left: 2px solid transparent;
+      padding-bottom: 0;
+    }
+
+    .timeline li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      left: -6px;
+      top: 5px;
+    }
+
+    .transit-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 5px;
+      color: #fff;
+    }
+
+    .pill-bus { background: #16a34a; }
+    .pill-subway { background: #ea580c; }
+    .pill-train { background: #2563eb; }
+    .pill-walk { background: #64748b; }
+
     #map {
       width: 100%;
-      height: 460px;
+      height: 520px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: #e2e8f0;
       position: relative;
     }
-    .map-fallback {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      background: #f1f5f9;
-      border-radius: 16px;
+
+    .map-tip {
+      margin-top: 10px;
+      font-size: 0.82rem;
       color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .tour-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+
+    .tour-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
     .tab-btn {
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #fff;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-    .course-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fafcff; }
-    .course-card h4 { margin: 0 0 6px; font-size: 0.95rem; }
-    .course-card p { margin: 0 0 8px; font-size: 0.84rem; color: var(--muted); }
-    .course-foot { font-size: 0.8rem; font-weight: 700; color: var(--primary-dark); }
-    .notice {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: #78350f;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      margin-top: 12px;
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .course-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafcff;
+    }
+
+    .course-card h4 { margin: 0 0 5px; font-size: 0.92rem; }
+    .course-card p { margin: 0 0 6px; font-size: 0.82rem; color: var(--muted); }
+    .course-foot { font-size: 0.78rem; font-weight: 700; color: var(--primary-dark); }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>무안국제공항 AI 스마트 연계 모빌리티</h1>
-      <p>출발지별 지상 교통 경로 · 조건 기반 AI 환승 추천 · 입국 후 체류형 관광 동선 시연</p>
+      <p>자유 출발지 설정 · 버스/지하철/KTX 환승 안내 · 최단시간 vs 최소도보 vs 오르막적게 비교</p>
     </div>
-    <div class="badge">AI Makers · Prototype Demo</div>
+    <div class="badge">AI Makers · 맞춤형 경로 비교</div>
   </header>
 
   <main class="container">
+    <!-- 좌측 컨트롤 및 경로 비교 -->
     <div>
       <section class="panel">
-        <h2 class="panel-title"><span class="step-num">1</span>출발 거점 및 이용 조건 선택</h2>
-        <label for="originSelect">출발지 선택</label>
-        <select id="originSelect">
-          <option value="gwangju_univ">광주대학교 (남구 진월동)</option>
-          <option value="songjeong">광주송정역 (KTX·도시철도 거점)</option>
-          <option value="mokpo">목포역 / 원도심 거점</option>
-          <option value="suncheon">순천역 (전남 동부권 거점)</option>
-        </select>
+        <h2 class="panel-title"><span class="step-num">1</span>출발지 직접 설정 (검색 또는 지도 클릭)</h2>
 
-        <label>이용 조건 (복수 선택 가능)</label>
-        <div class="chip-group" id="conditionGroup">
-          <button type="button" class="chip-btn active" data-cond="luggage">캐리어·짐 많음</button>
-          <button type="button" class="chip-btn" data-cond="early">이른 아침·심야 비행</button>
-          <button type="button" class="chip-btn" data-cond="family">가족·고령자 동반</button>
-          <button type="button" class="chip-btn" data-cond="budget">가성비·대중교통 중심</button>
+        <label for="searchInput">출발지 주소·장소 검색</label>
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="예: 광주대학교, 충장로, 상무지구, 목포역, 순천역" />
+          <button type="button" class="btn-primary" id="searchBtn">출발지 설정</button>
         </div>
 
-        <div class="ai-box" id="aiRecommendationBox"></div>
+        <div class="preset-chips">
+          <button type="button" class="preset-btn" data-place="광주대학교" data-lat="35.1072" data-lng="126.8753" data-area="gwangju_south">광주대학교</button>
+          <button type="button" class="preset-btn" data-place="충장로·금남로4가역" data-lat="35.1499" data-lng="126.9169" data-area="gwangju_center">충장로·금남로</button>
+          <button type="button" class="preset-btn" data-place="상무역 (상무지구)" data-lat="35.1531" data-lng="126.8515" data-area="gwangju_west">상무지구</button>
+          <button type="button" class="preset-btn" data-place="광주송정역" data-lat="35.1376" data-lng="126.7918" data-area="songjeong">광주송정역</button>
+          <button type="button" class="preset-btn" data-place="목포역" data-lat="34.7875" data-lng="126.3876" data-area="mokpo">목포역</button>
+          <button type="button" class="preset-btn" data-place="순천역" data-lat="34.9465" data-lng="127.4876" data-area="suncheon">순천역</button>
+        </div>
+
+        <div class="origin-status" id="originStatus">
+          현재 출발지: <strong>광주대학교</strong> (지도를 클릭해도 출발지가 변경됩니다)
+        </div>
+
+        <label>이동 기준별 항목 비교 (카드를 눌러 상세 환승 확인)</label>
+        <div class="compare-grid" id="compareGrid"></div>
+
+        <div class="detail-box" id="routeDetailBox"></div>
       </section>
 
       <section class="panel">
         <h2 class="panel-title"><span class="step-num">2</span>무안공항 도착 후 연계 코스</h2>
-        <p style="font-size: 0.84rem; color: var(--muted); margin: 0 0 12px;">
-          공항 도착 직후 체류 목적에 따라 광주·전남 주요 거점으로 이어지는 이동 동선을 확인합니다.
-        </p>
         <div class="tour-tabs" id="tourTabs">
           <button type="button" class="tab-btn active" data-tour="gwangju">광주 문화·미식</button>
           <button type="button" class="tab-btn" data-tour="mokpo_muan">무안·목포 해양</button>
@@ -209,80 +407,350 @@
       </section>
     </div>
 
+    <!-- 우측 네이버 지도 -->
     <div>
       <section class="panel" style="padding: 14px;">
-        <div id="map">
-          <div class="map-fallback" id="mapFallback">
-            <strong>지도를 불러오지 못했습니다.</strong>
-            <p style="max-width: 440px; margin: 8px 0 0; font-size: 0.85rem;">
-              네이버 클라우드 플랫폼 Web 서비스 URL(예: <code>http://localhost:8000</code>) 등록 여부와 로컬 서버 주소를 확인해 주세요.
-            </p>
-          </div>
-        </div>
-        <div class="notice">
-          <strong>발표 시연 안내:</strong> 본 프로토타입은 발표 시연용 시뮬레이션 데이터를 기반으로 동작하며, 실서비스 고도화 시 실시간 열차·버스·항공 운항 API와 연동됩니다.
+        <div id="map"></div>
+        <div class="map-tip">
+          <span>💡 <strong>사용 팁:</strong> 지도 위 원하는 위치를 직접 클릭하면 해당 위치가 새 출발지로 지정됩니다.</span>
+          <span id="coordInfo">좌표: 35.1072, 126.8753</span>
         </div>
       </section>
     </div>
   </main>
 
   <script>
-    const AIRPORT = { name: "무안국제공항 (MWX)", lat: 34.9914, lng: 126.3828 };
-    const ORIGINS = {
-      gwangju_univ: {
-        name: "광주대학교", lat: 35.1072, lng: 126.8753,
-        hub: { name: "유스퀘어/광천 환승거점", lat: 35.1714, lng: 126.8798 },
-        baseTime: "약 55~70분", baseCost: "약 7,500원",
-        steps: ["광주대학교 출발 → 광천·유스퀘어 공항 연계 버스 탑승", "무안국제공항 여객터미널 하차 및 수속 이동"]
-      },
-      songjeong: {
-        name: "광주송정역", lat: 35.1376, lng: 126.7918,
-        hub: { name: "함평·무안 연계 환승점", lat: 35.0650, lng: 126.5160 },
-        baseTime: "약 45~60분", baseCost: "약 6,800원",
-        steps: ["KTX/SRT 광주송정역 하차 → 공항 직행·연계 셔틀 승차", "무안국제공항 도착 (항공편 출발 2시간 전 도착 권장)"]
-      },
-      mokpo: {
-        name: "목포역", lat: 34.7875, lng: 126.3876,
-        hub: { name: "무안읍 경유 거점", lat: 34.9905, lng: 126.4816 },
-        baseTime: "약 40~55분", baseCost: "약 5,200원",
-        steps: ["목포역 출발 → 무안 경유 시외/공항 연계 버스 탑승", "무안국제공항 도착"]
-      },
-      suncheon: {
-        name: "순천역", lat: 34.9465, lng: 127.4876,
-        hub: { name: "광주송정역/순천 환승거점", lat: 35.1376, lng: 126.7918 },
-        baseTime: "약 135~160분", baseCost: "약 18,400원",
-        steps: ["순천역 → 철도/광역버스로 광주 거점 이동", "광주 환승거점에서 무안국제공항 연계 셔틀 환승"]
-      }
+    const AIRPORT = {
+      name: "무안국제공항 (MWX)",
+      lat: 34.9914,
+      lng: 126.3828
     };
+
     const TOUR_COURSES = {
       gwangju: [
-        { title: "양림동 역사문화마을 & 국립아시아문화전당", desc: "공항에서 광주 도심 거점으로 이동 후 근대 골목 산책과 전시 관람을 묶은 반나절 코스", foot: "공항 → 광주 도심 약 55분 · 추천 체류 4시간" },
-        { title: "동명동 카페거리 & 대인시장 야간 미식", desc: "로컬 식재료 기반 한식·디저트 탐방과 야간 문화 공간 연계 코스", foot: "도심 순환 이동 · 추천 체류 3시간" }
+        { title: "양림동 역사문화마을 & 국립아시아문화전당", desc: "공항 셔틀로 광주송정역 도착 후 도시철도 1호선(문화전당역) 환승 코스", foot: "공항 → 도심 약 60분 · 추천 체류 4시간" },
+        { title: "동명동 카페거리 & 대인시장 미식 코스", desc: "문화전당역 하차 후 평지 도보 이동 중심의 로컬 미식·야간 산책 코스", foot: "평지 도보 중심 · 추천 체류 3시간" }
       ],
       mokpo_muan: [
-        { title: "무안 갯벌·도리포 해안 드라이브", desc: "공항 인접 서해안 노을과 수산물 미식을 즐기는 당일·1박 힐링 동선", foot: "공항 → 무안 해안 약 25~35분 · 추천 체류 3시간" },
-        { title: "목포 해상케이블카 & 근대역사관", desc: "유달산·다도해 조망과 항구 도시 특색을 결합한 서남권 핵심 코스", foot: "공항 → 목포 약 45분 · 추천 체류 4시간" }
+        { title: "무안 갯벌·도리포 해안 드라이브", desc: "공항 인접 서해안 노을과 수산물 미식을 즐기는 당일·1박 힐링 동선", foot: "공항 → 무안 해안 약 30분 · 추천 체류 3시간" },
+        { title: "목포 해상케이블카 & 근대역사관", desc: "무안공항 연계 시외버스로 목포역 이동 후 원도심 도보 탐방 코스", foot: "공항 → 목포 약 45분 · 추천 체류 4시간" }
       ],
       suncheon_yeosu: [
-        { title: "순천만국가정원·습지 생태 코스", desc: "광역 교통 거점을 활용해 전남 동부권 대표 생태 관광지로 이어지는 1박 2일 동선", foot: "서남권 → 순천 이동 연계 · 추천 체류 5시간" },
-        { title: "여수 해상 야경 & 수산시장 코스", desc: "해안 경관과 로컬 미식을 결합한 체류형 확장 코스", foot: "순천 → 여수 연계 · 추천 체류 4시간" }
+        { title: "순천만국가정원·습지 생태 코스", desc: "광주송정역 KTX/경전선 환승을 통한 전남 동부권 대표 생태 관광 코스", foot: "서남권 → 순천 연계 · 추천 체류 5시간" },
+        { title: "여수 해상 야경 & 수산시장 코스", desc: "순천역에서 전라선 KTX 환승으로 여수엑스포역까지 연결되는 코스", foot: "순천 → 여수 25분 · 추천 체류 4시간" }
       ]
     };
 
-    let map = null, markers = [], polyline = null;
+    let currentOrigin = {
+      name: "광주대학교",
+      lat: 35.1072,
+      lng: 126.8753,
+      area: "gwangju_south"
+    };
+    let selectedMode = "fast";
+    let currentOptions = {};
+    let map = null;
+    let markers = [];
+    let polyline = null;
+
+    // 좌표 기반 권역 판별
+    function detectArea(lat, lng, label) {
+      if (label.includes("광주대") || (lat < 35.125 && lng > 126.85)) return "gwangju_south";
+      if (label.includes("송정") || (lng > 126.75 && lng <= 126.83 && lat > 35.10)) return "songjeong";
+      if (label.includes("상무") || (lng > 126.83 && lng <= 126.88 && lat >= 35.125)) return "gwangju_west";
+      if (lng > 126.88 && lat >= 35.12) return "gwangju_center";
+      if (lat < 34.92 && lng < 126.55) return "mokpo";
+      if (lng > 127.15) return "suncheon";
+      return "gwangju_west";
+    }
+
+    // 출발지별 3가지 비교 경로(최단 시간 / 최소 도보 / 오르막 적게) 생성
+    function buildRouteOptions(origin) {
+      const area = origin.area;
+
+      if (area === "gwangju_south") {
+        return {
+          fast: {
+            label: "최단 시간",
+            badgeClass: "mode-fast",
+            totalTime: "62분",
+            walkMin: "9분",
+            slope: "보통 (경사 2구간)",
+            fare: "7,450원",
+            transfers: "환승 1회",
+            hub: { name: "광주송정역 환승센터", lat: 35.1376, lng: 126.7918 },
+            steps: [
+              { type: "walk", tag: "도보 4분", text: `${origin.name} 정문 → 효덕교차로 방면 정류장 이동 (완만한 내리막)` },
+              { type: "bus", tag: "좌석02 / 송정19", text: "급행·간선버스 탑승 → 광주송정역 하차 (약 23분)" },
+              { type: "walk", tag: "도보 5분", text: "광주송정역 광장 횡단보도 건너 공항 리무진 승강장 이동" },
+              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 → 여객터미널 도착 (약 30분)" }
+            ]
+          },
+          walk: {
+            label: "최소 도보",
+            badgeClass: "mode-walk",
+            totalTime: "74분",
+            walkMin: "3분",
+            slope: "낮음 (평지 위주)",
+            fare: "7,450원",
+            transfers: "환승 1회",
+            hub: { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794 },
+            steps: [
+              { type: "walk", tag: "도보 1분", text: `${origin.name} 교내·정문 바로 앞 정류장 탑승` },
+              { type: "bus", tag: "진월07 / 봉선27", text: "간선버스 탑승 → 유스퀘어(광천터미널) 정문 하차 (약 28분)" },
+              { type: "walk", tag: "도보 2분", text: "터미널 건물 내부 평지 이동 후 무안공항행 승차홈 탑승" },
+              { type: "bus", tag: "시외·공항직통", text: "무안국제공항 직통버스 탑승 → 터미널 1층 바로 앞 하차 (약 43분)" }
+            ]
+          },
+          flat: {
+            label: "오르막 적게",
+            badgeClass: "mode-flat",
+            totalTime: "71분",
+            walkMin: "5분",
+            slope: "최소 (경사도 1% 이하 · 엘리베이터 연계)",
+            fare: "7,450원",
+            transfers: "환승 2회",
+            hub: { name: "남광주역 → 광주송정역", lat: 35.1376, lng: 126.7918 },
+            steps: [
+              { type: "walk", tag: "도보 2분", text: `${origin.name} 출발 → 평지 구간 정류장 이동 (계단·언덕 없음)` },
+              { type: "bus", tag: "지원45 / 금남59", text: "저상버스 탑승 → 남광주역(도시철도 1호선) 하차 (약 14분)" },
+              { type: "subway", tag: "광주 1호선", text: "엘리베이터 이용 승강장 이동 → 광주송정역 하차 (약 22분, 평지 환승)" },
+              { type: "bus", tag: "공항셔틀·직행", text: "광주송정역 1번 출구 앞 평지 승강장에서 공항 직행 탑승 (약 30분)" }
+            ]
+          }
+        };
+      }
+
+      if (area === "gwangju_center") {
+        return {
+          fast: {
+            label: "최단 시간",
+            badgeClass: "mode-fast",
+            totalTime: "58분",
+            walkMin: "7분",
+            slope: "낮음",
+            fare: "7,450원",
+            transfers: "환승 1회",
+            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+            steps: [
+              { type: "walk", tag: "도보 4분", text: `${origin.name} → 금남로4가역(또는 문화전당역) 이동` },
+              { type: "subway", tag: "광주 1호선", text: "평동 방면 열차 탑승 → 광주송정역 하차 (약 21분)" },
+              { type: "walk", tag: "도보 3분", text: "광주송정역 공항 연계버스 정류장 이동" },
+              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 → 여객터미널 도착 (약 30분)" }
+            ]
+          },
+          walk: {
+            label: "최소 도보",
+            badgeClass: "mode-walk",
+            totalTime: "68분",
+            walkMin: "3분",
+            slope: "낮음",
+            fare: "7,450원",
+            transfers: "환승 1회",
+            hub: { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794 },
+            steps: [
+              { type: "walk", tag: "도보 1분", text: `${origin.name} 인근 시내버스 정류장 바로 탑승` },
+              { type: "bus", tag: "금남58 / 첨단09", text: "간선버스 탑승 → 유스퀘어(광천터미널) 정문 하차 (약 22분)" },
+              { type: "walk", tag: "도보 2분", text: "터미널 실내 평지 이동 후 무안공항행 승차홈 탑승" },
+              { type: "bus", tag: "시외·공항직통", text: "무안국제공항 직통버스 탑승 (약 43분)" }
+            ]
+          },
+          flat: {
+            label: "오르막 적게",
+            badgeClass: "mode-flat",
+            totalTime: "60분",
+            walkMin: "6분",
+            slope: "최소 (전 구간 엘리베이터·평지 환승)",
+            fare: "7,450원",
+            transfers: "환승 1회",
+            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+            steps: [
+              { type: "walk", tag: "도보 3분", text: `${origin.name} → 지하철 엘리베이터 출입구 평지 이동` },
+              { type: "subway", tag: "광주 1호선", text: "전 역사 스크린도어·엘리베이터 완비 구간 → 광주송정역 하차 (약 21분)" },
+              { type: "walk", tag: "도보 3분", text: "광주송정역 엘리베이터 이용 지상 평지 승강장 이동" },
+              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 여객터미널 1층 평지 하차 (약 30분)" }
+            ]
+          }
+        };
+      }
+
+      if (area === "mokpo") {
+        return {
+          fast: {
+            label: "최단 시간",
+            badgeClass: "mode-fast",
+            totalTime: "42분",
+            walkMin: "5분",
+            slope: "낮음",
+            fare: "5,200원",
+            transfers: "직통 (환승 0회)",
+            hub: { name: "무안읍 경유", lat: 34.9905, lng: 126.4816 },
+            steps: [
+              { type: "walk", tag: "도보 4분", text: `${origin.name} → 목포역·버스터미널 방면 공항 연계 정류장 이동` },
+              { type: "bus", tag: "목포-무안공항 직통", text: "무안국제공항 방면 시외·공항버스 탑승 (약 37분)" },
+              { type: "walk", tag: "도보 1분", text: "무안국제공항 여객터미널 출국장 바로 앞 하차" }
+            ]
+          },
+          walk: {
+            label: "최소 도보",
+            badgeClass: "mode-walk",
+            totalTime: "46분",
+            walkMin: "2분",
+            slope: "최소",
+            fare: "5,200원",
+            transfers: "환승 1회",
+            hub: { name: "목포종합버스터미널", lat: 34.8112, lng: 126.4165 },
+            steps: [
+              { type: "walk", tag: "도보 1분", text: `${origin.name} 바로 앞 시내버스 정류장 탑승` },
+              { type: "bus", tag: "시내 1번 / 200번", text: "목포종합버스터미널 정문 하차 (약 12분)" },
+              { type: "walk", tag: "도보 1분", text: "터미널 승차홈 평지 이동 후 무안공항행 탑승 (약 32분)" }
+            ]
+          },
+          flat: {
+            label: "오르막 적게",
+            badgeClass: "mode-flat",
+            totalTime: "44분",
+            walkMin: "4분",
+            slope: "최소 (해안·간선 평지 노선)",
+            fare: "5,200원",
+            transfers: "직통 (환승 0회)",
+            hub: { name: "무안읍 평지 환승점", lat: 34.9905, lng: 126.4816 },
+            steps: [
+              { type: "walk", tag: "도보 3분", text: `${origin.name} 평지 보행로 이용 정류장 접근 (언덕 구간 우회)` },
+              { type: "bus", tag: "목포-무안공항 직통", text: "저상·리무진 차량 탑승 → 무안국제공항 도착 (약 40분)" }
+            ]
+          }
+        };
+      }
+
+      if (area === "suncheon") {
+        return {
+          fast: {
+            label: "최단 시간",
+            badgeClass: "mode-fast",
+            totalTime: "138분",
+            walkMin: "8분",
+            slope: "낮음",
+            fare: "18,400원",
+            transfers: "환승 1회",
+            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+            steps: [
+              { type: "walk", tag: "도보 4분", text: `${origin.name} 출발 → 순천역/광역터미널 이동` },
+              { type: "train", tag: "경전선 / 광역직통", text: "순천 → 광주송정역 이동 (약 98분)" },
+              { type: "walk", tag: "도보 4분", text: "광주송정역 공항 리무진 승강장 환승" },
+              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 (약 32분)" }
+            ]
+          },
+          walk: {
+            label: "최소 도보",
+            badgeClass: "mode-walk",
+            totalTime: "148분",
+            walkMin: "4분",
+            slope: "최소",
+            fare: "17,900원",
+            transfers: "환승 1회",
+            hub: { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794 },
+            steps: [
+              { type: "walk", tag: "도보 2분", text: `${origin.name} → 순천종합버스터미널 승차홈 이동` },
+              { type: "bus", tag: "순천-광주 우등직통", text: "순천 → 광주 유스퀘어 하차 (약 100분)" },
+              { type: "walk", tag: "도보 2분", text: "동일 건물 내 무안공항 승차홈 평지 이동 (약 44분)" }
+            ]
+          },
+          flat: {
+            label: "오르막 적게",
+            badgeClass: "mode-flat",
+            totalTime: "142분",
+            walkMin: "6분",
+            slope: "최소 (역사·터미널 무장애 환승)",
+            fare: "18,400원",
+            transfers: "환승 1회",
+            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+            steps: [
+              { type: "walk", tag: "도보 3분", text: `${origin.name} 엘리베이터·평지 동선으로 열차 탑승` },
+              { type: "train", tag: "경전선 열차", text: "광주송정역 하차 후 무장애 평지 출구 이용 (약 100분)" },
+              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 여객터미널 1층 도착 (약 33분)" }
+            ]
+          }
+        };
+      }
+
+      // 기본값: 광주 서구·광산구·광주송정역 권역
+      return {
+        fast: {
+          label: "최단 시간",
+          badgeClass: "mode-fast",
+          totalTime: "46분",
+          walkMin: "6분",
+          slope: "낮음",
+          fare: "6,800원",
+          transfers: "환승 1회",
+          hub: { name: "광주송정역 환승거점", lat: 35.1376, lng: 126.7918 },
+          steps: [
+            { type: "walk", tag: "도보 3분", text: `${origin.name} → 인근 도시철도 1호선 역 이동` },
+            { type: "subway", tag: "광주 1호선", text: "평동 방면 탑승 → 광주송정역 하차 (약 10분)" },
+            { type: "walk", tag: "도보 3분", text: "광주송정역 공항 연계 리무진 승강장 이동" },
+            { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 (약 30분)" }
+          ]
+        },
+        walk: {
+          label: "최소 도보",
+          badgeClass: "mode-walk",
+          totalTime: "54분",
+          walkMin: "3분",
+          slope: "낮음",
+          fare: "6,800원",
+          transfers: "환승 1회",
+          hub: { name: "유스퀘어 / 송정 거점", lat: 35.1376, lng: 126.7918 },
+          steps: [
+            { type: "walk", tag: "도보 1분", text: `${origin.name} 바로 앞 버스 정류장 탑승` },
+            { type: "bus", tag: "좌석02 / 첨단09", text: "광주송정역(또는 광천터미널) 정문 바로 앞 하차 (약 18분)" },
+            { type: "walk", tag: "도보 2분", text: "하차 지점 인근 공항 직행버스 환승 (약 33분)" }
+          ]
+        },
+        flat: {
+          label: "오르막 적게",
+          badgeClass: "mode-flat",
+          totalTime: "48분",
+          walkMin: "5분",
+          slope: "최소 (경사도 1% 이하 평지 환승)",
+          fare: "6,800원",
+          transfers: "환승 1회",
+          hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+          steps: [
+            { type: "walk", tag: "도보 2분", text: `${origin.name} 평지 보도 이용 지하철 엘리베이터 탑승` },
+            { type: "subway", tag: "광주 1호선", text: "계단 없는 엘리베이터 동선 → 광주송정역 하차 (약 11분)" },
+            { type: "bus", tag: "공항셔틀·직행", text: "광주송정역 평지 승강장에서 공항 직행 탑승 (약 30분)" }
+          ]
+        }
+      };
+    }
 
     function initMap() {
       if (typeof naver === "undefined" || !naver.maps) return;
-      const fallback = document.getElementById("mapFallback");
-      if (fallback) fallback.style.display = "none";
-      map = new naver.maps.Map("map", { center: new naver.maps.LatLng(35.02, 126.62), zoom: 9, mapTypeControl: true });
-      renderMapRoute(document.getElementById("originSelect").value);
+
+      map = new naver.maps.Map("map", {
+        center: new naver.maps.LatLng(35.03, 126.62),
+        zoom: 9,
+        mapTypeControl: true
+      });
+
+      // 지도 직접 클릭 시 출발지 변경
+      naver.maps.Event.addListener(map, "click", function (e) {
+        const lat = e.coord.lat();
+        const lng = e.coord.lng();
+        updateOrigin(`지도 선택 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lng);
+      });
+
+      refreshAll();
     }
 
     function clearMapOverlays() {
       markers.forEach((m) => m.setMap(null));
       markers = [];
-      if (polyline) { polyline.setMap(null); polyline = null; }
+      if (polyline) {
+        polyline.setMap(null);
+        polyline = null;
+      }
     }
 
     function addMarker(lat, lng, title, color) {
@@ -299,62 +767,147 @@
       markers.push(marker);
     }
 
-    function renderMapRoute(originKey) {
-      const origin = ORIGINS[originKey];
-      if (!map || !origin) return;
+    function renderMap() {
+      if (!map || !currentOptions[selectedMode]) return;
       clearMapOverlays();
+
+      const opt = currentOptions[selectedMode];
       const path = [
-        new naver.maps.LatLng(origin.lat, origin.lng),
-        new naver.maps.LatLng(origin.hub.lat, origin.hub.lng),
+        new naver.maps.LatLng(currentOrigin.lat, currentOrigin.lng),
+        new naver.maps.LatLng(opt.hub.lat, opt.hub.lng),
         new naver.maps.LatLng(AIRPORT.lat, AIRPORT.lng)
       ];
-      polyline = new naver.maps.Polyline({ map, path, strokeColor: "#1d4ed8", strokeWeight: 5, strokeOpacity: 0.85 });
-      addMarker(origin.lat, origin.lng, `출발: ${origin.name}`, "#0f172a");
-      addMarker(origin.hub.lat, origin.hub.lng, `환승: ${origin.hub.name}`, "#03c75a");
+
+      const strokeColor = selectedMode === "fast" ? "#2563eb" : selectedMode === "walk" ? "#7c3aed" : "#0d9488";
+
+      polyline = new naver.maps.Polyline({
+        map,
+        path,
+        strokeColor,
+        strokeWeight: 5,
+        strokeOpacity: 0.88
+      });
+
+      addMarker(currentOrigin.lat, currentOrigin.lng, `출발: ${currentOrigin.name}`, "#0f172a");
+      addMarker(opt.hub.lat, opt.hub.lng, `환승: ${opt.hub.name}`, "#03c75a");
       addMarker(AIRPORT.lat, AIRPORT.lng, `도착: ${AIRPORT.name}`, "#dc2626");
+
       const bounds = new naver.maps.LatLngBounds(path[0], path[path.length - 1]);
       bounds.extend(path[1]);
-      map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+      map.fitBounds(bounds, { top: 55, right: 55, bottom: 55, left: 55 });
     }
 
-    function getSelectedConditions() {
-      return Array.from(document.querySelectorAll("#conditionGroup .chip-btn.active")).map((btn) => btn.dataset.cond);
+    function renderComparison() {
+      const grid = document.getElementById("compareGrid");
+      const modes = ["fast", "walk", "flat"];
+
+      grid.innerHTML = modes.map((key) => {
+        const opt = currentOptions[key];
+        const activeClass = key === selectedMode ? "active" : "";
+        return `
+          <div class="compare-card ${activeClass}" data-mode="${key}">
+            <span class="mode-badge ${opt.badgeClass}">${opt.label}</span>
+            <div class="compare-time">${opt.totalTime}</div>
+            <div class="compare-sub">도보 ${opt.walkMin} · ${opt.transfers}</div>
+            <div class="compare-sub">${opt.slope.split(" ")[0]} 경사</div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".compare-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          selectedMode = card.dataset.mode;
+          renderComparison();
+          renderDetail();
+          renderMap();
+        });
+      });
     }
 
-    function renderAIRecommendation() {
-      const originKey = document.getElementById("originSelect").value;
-      const origin = ORIGINS[originKey];
-      const conds = getSelectedConditions();
-      let planTitle = "표준 광역 환승·셔틀 연계 루트";
-      let reasons = [];
-      let extraSteps = [...origin.steps];
+    function renderDetail() {
+      const opt = currentOptions[selectedMode];
+      const pillClassMap = {
+        bus: "pill-bus",
+        subway: "pill-subway",
+        train: "pill-train",
+        walk: "pill-walk"
+      };
 
-      if (conds.includes("luggage") || conds.includes("family")) {
-        planTitle = "환승 최소화 · 짐/동행 친화형 직결 루트";
-        extraSteps = [
-          `${origin.name}에서 환승 횟수를 줄인 거점 연계 차량(또는 수요응답형 셔틀) 탑승`,
-          `${origin.hub.name} 경유 후 무안국제공항 여객터미널 근접 하차`
-        ];
-        reasons.push("수하물·동반자 이동 부담을 줄이기 위해 계단·장거리 도보 환승 구간을 최소화했습니다.");
-      }
-      if (conds.includes("early")) {
-        planTitle = "항공편 출발 역산 · 탄력 배차 셔틀 루트";
-        extraSteps.push("탑승 수속 마감(출발 60~90분 전) 기준 역산 알림 및 심야/새벽 예비 셔틀 연계");
-        reasons.push("정규 노선 공백 시간대에는 항공 예약 기반 탄력 셔틀·호출형 이동 옵션을 우선 안내합니다.");
-      }
-      if (conds.includes("budget")) {
-        reasons.push("대중교통·통합 환승 요금 위주로 구성해 이동 비용 부담을 낮췄습니다.");
-      }
-      if (reasons.length === 0) {
-        reasons.push("출발 거점과 무안국제공항 간 예상 소요 시간과 환승 동선을 균형 있게 맞춘 기본 경로입니다.");
-      }
-
-      document.getElementById("aiRecommendationBox").innerHTML = `
-        <div class="ai-header"><strong>${planTitle}</strong><span class="ai-tag">AI 추천</span></div>
-        <div class="meta-row"><span>예상 소요: ${origin.baseTime}</span><span>·</span><span>예상 비용: ${origin.baseCost}</span></div>
-        <ol class="route-steps">${extraSteps.map((s) => `<li>${s}</li>`).join("")}</ol>
-        <div class="ai-reason"><strong>AI 추천 근거:</strong> ${reasons.join(" ")}</div>
+      document.getElementById("routeDetailBox").innerHTML = `
+        <div class="metric-bars">
+          <div class="metric-item"><span>총 소요·요금</span><strong>${opt.totalTime} / ${opt.fare}</strong></div>
+          <div class="metric-item"><span>총 도보 시간</span><strong>${opt.walkMin}</strong></div>
+          <div class="metric-item"><span>경사·오르막</span><strong>${opt.slope.split("(")[0].trim()}</strong></div>
+        </div>
+        <ul class="timeline">
+          ${opt.steps.map((s) => `
+            <li>
+              <span class="transit-pill ${pillClassMap[s.type] || "pill-walk"}">${s.tag}</span>
+              ${s.text}
+            </li>
+          `).join("")}
+        </ul>
       `;
+    }
+
+    function refreshAll() {
+      currentOptions = buildRouteOptions(currentOrigin);
+      document.getElementById("originStatus").innerHTML = `
+        현재 출발지: <strong>${currentOrigin.name}</strong> (지도를 클릭하거나 검색해 변경 가능)
+      `;
+      document.getElementById("coordInfo").textContent = `출발 좌표: ${currentOrigin.lat.toFixed(4)}, ${currentOrigin.lng.toFixed(4)}`;
+      renderComparison();
+      renderDetail();
+      renderMap();
+    }
+
+    function updateOrigin(name, lat, lng) {
+      currentOrigin = {
+        name,
+        lat,
+        lng,
+        area: detectArea(lat, lng, name)
+      };
+      refreshAll();
+    }
+
+    function handleSearch() {
+      const query = document.getElementById("searchInput").value.trim();
+      if (!query) return;
+
+      // 내장 주요 거점 우선 매칭
+      const presetMap = {
+        "광주대": { name: "광주대학교", lat: 35.1072, lng: 126.8753 },
+        "충장로": { name: "충장로·금남로4가역", lat: 35.1499, lng: 126.9169 },
+        "금남로": { name: "충장로·금남로4가역", lat: 35.1499, lng: 126.9169 },
+        "상무": { name: "상무역 (상무지구)", lat: 35.1531, lng: 126.8515 },
+        "송정": { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+        "유스퀘어": { name: "유스퀘어 (광천터미널)", lat: 35.1604, lng: 126.8794 },
+        "광천": { name: "유스퀘어 (광천터미널)", lat: 35.1604, lng: 126.8794 },
+        "목포": { name: "목포역", lat: 34.7875, lng: 126.3876 },
+        "순천": { name: "순천역", lat: 34.9465, lng: 127.4876 },
+        "나주": { name: "나주역 (빛가람혁신도시)", lat: 35.0144, lng: 126.7169 }
+      };
+
+      for (const key of Object.keys(presetMap)) {
+        if (query.includes(key)) {
+          const item = presetMap[key];
+          updateOrigin(item.name, item.lat, item.lng);
+          return;
+        }
+      }
+
+      // 네이버 지도 Geocoding API 검색 시도
+      if (typeof naver !== "undefined" && naver.maps && naver.maps.Service) {
+        naver.maps.Service.geocode({ query }, function (status, response) {
+          if (status === naver.maps.Service.Status.OK && response.v2.addresses.length > 0) {
+            const addr = response.v2.addresses[0];
+            updateOrigin(query, parseFloat(addr.y), parseFloat(addr.x));
+          } else {
+            alert("정확한 주소를 찾지 못했습니다. 지도에서 출발 위치를 직접 클릭하거나 '광주 서구 치평동'처럼 주소를 입력해 보세요.");
+          }
+        });
+      }
     }
 
     function renderTourCourses(tourKey) {
@@ -368,16 +921,18 @@
       `).join("");
     }
 
-    document.getElementById("originSelect").addEventListener("change", (e) => {
-      renderMapRoute(e.target.value);
-      renderAIRecommendation();
+    document.getElementById("searchBtn").addEventListener("click", handleSearch);
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSearch();
     });
-    document.querySelectorAll("#conditionGroup .chip-btn").forEach((btn) => {
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        btn.classList.toggle("active");
-        renderAIRecommendation();
+        document.getElementById("searchInput").value = btn.dataset.place;
+        updateOrigin(btn.dataset.place, parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lng));
       });
     });
+
     document.querySelectorAll("#tourTabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tourTabs .tab-btn").forEach((b) => b.classList.remove("active"));
@@ -386,9 +941,9 @@
       });
     });
 
-    renderAIRecommendation();
     renderTourCourses("gwangju");
     window.addEventListener("load", initMap);
   </script>
 </body>
 </html>
+
