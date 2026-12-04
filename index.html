@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>무안국제공항 AI 스마트 연계 모빌리티 프로토타입</title>
+  <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=v8yd4gsu3t"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #142033;
+      --muted: #5c6b82;
+      --primary: #03c75a;
+      --primary-dark: #02a84c;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+    .badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 20px 32px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .container { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ai-box { background: var(--accent-soft); border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; }
+    .ai-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ai-tag { background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .meta-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 700; color: #1e3a8a; margin: 8px 0; }
+    .route-steps { margin: 10px 0 0; padding-left: 18px; font-size: 0.88rem; }
+    .route-steps li { margin-bottom: 4px; }
+    .ai-reason { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd; font-size: 0.83rem; color: #1e40af; }
+    #map {
+      width: 100%;
+      height: 460px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+      position: relative;
+    }
+    .map-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: #f1f5f9;
+      border-radius: 16px;
+      color: var(--muted);
+    }
+    .tour-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .course-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fafcff; }
+    .course-card h4 { margin: 0 0 6px; font-size: 0.95rem; }
+    .course-card p { margin: 0 0 8px; font-size: 0.84rem; color: var(--muted); }
+    .course-foot { font-size: 0.8rem; font-weight: 700; color: var(--primary-dark); }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>무안국제공항 AI 스마트 연계 모빌리티</h1>
+      <p>출발지별 지상 교통 경로 · 조건 기반 AI 환승 추천 · 입국 후 체류형 관광 동선 시연</p>
+    </div>
+    <div class="badge">AI Makers · Prototype Demo</div>
+  </header>
+
+  <main class="container">
+    <div>
+      <section class="panel">
+        <h2 class="panel-title"><span class="step-num">1</span>출발 거점 및 이용 조건 선택</h2>
+        <label for="originSelect">출발지 선택</label>
+        <select id="originSelect">
+          <option value="gwangju_univ">광주대학교 (남구 진월동)</option>
+          <option value="songjeong">광주송정역 (KTX·도시철도 거점)</option>
+          <option value="mokpo">목포역 / 원도심 거점</option>
+          <option value="suncheon">순천역 (전남 동부권 거점)</option>
+        </select>
+
+        <label>이용 조건 (복수 선택 가능)</label>
+        <div class="chip-group" id="conditionGroup">
+          <button type="button" class="chip-btn active" data-cond="luggage">캐리어·짐 많음</button>
+          <button type="button" class="chip-btn" data-cond="early">이른 아침·심야 비행</button>
+          <button type="button" class="chip-btn" data-cond="family">가족·고령자 동반</button>
+          <button type="button" class="chip-btn" data-cond="budget">가성비·대중교통 중심</button>
+        </div>
+
+        <div class="ai-box" id="aiRecommendationBox"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="step-num">2</span>무안공항 도착 후 연계 코스</h2>
+        <p style="font-size: 0.84rem; color: var(--muted); margin: 0 0 12px;">
+          공항 도착 직후 체류 목적에 따라 광주·전남 주요 거점으로 이어지는 이동 동선을 확인합니다.
+        </p>
+        <div class="tour-tabs" id="tourTabs">
+          <button type="button" class="tab-btn active" data-tour="gwangju">광주 문화·미식</button>
+          <button type="button" class="tab-btn" data-tour="mokpo_muan">무안·목포 해양</button>
+          <button type="button" class="tab-btn" data-tour="suncheon_yeosu">전남 동부 생태·야경</button>
+        </div>
+        <div id="tourCourseList" class="course-grid"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" style="padding: 14px;">
+        <div id="map">
+          <div class="map-fallback" id="mapFallback">
+            <strong>지도를 불러오지 못했습니다.</strong>
+            <p style="max-width: 440px; margin: 8px 0 0; font-size: 0.85rem;">
+              네이버 클라우드 플랫폼 Web 서비스 URL(예: <code>http://localhost:8000</code>) 등록 여부와 로컬 서버 주소를 확인해 주세요.
+            </p>
+          </div>
+        </div>
+        <div class="notice">
+          <strong>발표 시연 안내:</strong> 본 프로토타입은 발표 시연용 시뮬레이션 데이터를 기반으로 동작하며, 실서비스 고도화 시 실시간 열차·버스·항공 운항 API와 연동됩니다.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const AIRPORT = { name: "무안국제공항 (MWX)", lat: 34.9914, lng: 126.3828 };
+    const ORIGINS = {
+      gwangju_univ: {
+        name: "광주대학교", lat: 35.1072, lng: 126.8753,
+        hub: { name: "유스퀘어/광천 환승거점", lat: 35.1714, lng: 126.8798 },
+        baseTime: "약 55~70분", baseCost: "약 7,500원",
+        steps: ["광주대학교 출발 → 광천·유스퀘어 공항 연계 버스 탑승", "무안국제공항 여객터미널 하차 및 수속 이동"]
+      },
+      songjeong: {
+        name: "광주송정역", lat: 35.1376, lng: 126.7918,
+        hub: { name: "함평·무안 연계 환승점", lat: 35.0650, lng: 126.5160 },
+        baseTime: "약 45~60분", baseCost: "약 6,800원",
+        steps: ["KTX/SRT 광주송정역 하차 → 공항 직행·연계 셔틀 승차", "무안국제공항 도착 (항공편 출발 2시간 전 도착 권장)"]
+      },
+      mokpo: {
+        name: "목포역", lat: 34.7875, lng: 126.3876,
+        hub: { name: "무안읍 경유 거점", lat: 34.9905, lng: 126.4816 },
+        baseTime: "약 40~55분", baseCost: "약 5,200원",
+        steps: ["목포역 출발 → 무안 경유 시외/공항 연계 버스 탑승", "무안국제공항 도착"]
+      },
+      suncheon: {
+        name: "순천역", lat: 34.9465, lng: 127.4876,
+        hub: { name: "광주송정역/순천 환승거점", lat: 35.1376, lng: 126.7918 },
+        baseTime: "약 135~160분", baseCost: "약 18,400원",
+        steps: ["순천역 → 철도/광역버스로 광주 거점 이동", "광주 환승거점에서 무안국제공항 연계 셔틀 환승"]
+      }
+    };
+    const TOUR_COURSES = {
+      gwangju: [
+        { title: "양림동 역사문화마을 & 국립아시아문화전당", desc: "공항에서 광주 도심 거점으로 이동 후 근대 골목 산책과 전시 관람을 묶은 반나절 코스", foot: "공항 → 광주 도심 약 55분 · 추천 체류 4시간" },
+        { title: "동명동 카페거리 & 대인시장 야간 미식", desc: "로컬 식재료 기반 한식·디저트 탐방과 야간 문화 공간 연계 코스", foot: "도심 순환 이동 · 추천 체류 3시간" }
+      ],
+      mokpo_muan: [
+        { title: "무안 갯벌·도리포 해안 드라이브", desc: "공항 인접 서해안 노을과 수산물 미식을 즐기는 당일·1박 힐링 동선", foot: "공항 → 무안 해안 약 25~35분 · 추천 체류 3시간" },
+        { title: "목포 해상케이블카 & 근대역사관", desc: "유달산·다도해 조망과 항구 도시 특색을 결합한 서남권 핵심 코스", foot: "공항 → 목포 약 45분 · 추천 체류 4시간" }
+      ],
+      suncheon_yeosu: [
+        { title: "순천만국가정원·습지 생태 코스", desc: "광역 교통 거점을 활용해 전남 동부권 대표 생태 관광지로 이어지는 1박 2일 동선", foot: "서남권 → 순천 이동 연계 · 추천 체류 5시간" },
+        { title: "여수 해상 야경 & 수산시장 코스", desc: "해안 경관과 로컬 미식을 결합한 체류형 확장 코스", foot: "순천 → 여수 연계 · 추천 체류 4시간" }
+      ]
+    };
+
+    let map = null, markers = [], polyline = null;
+
+    function initMap() {
+      if (typeof naver === "undefined" || !naver.maps) return;
+      const fallback = document.getElementById("mapFallback");
+      if (fallback) fallback.style.display = "none";
+      map = new naver.maps.Map("map", { center: new naver.maps.LatLng(35.02, 126.62), zoom: 9, mapTypeControl: true });
+      renderMapRoute(document.getElementById("originSelect").value);
+    }
+
+    function clearMapOverlays() {
+      markers.forEach((m) => m.setMap(null));
+      markers = [];
+      if (polyline) { polyline.setMap(null); polyline = null; }
+    }
+
+    function addMarker(lat, lng, title, color) {
+      if (!map) return;
+      const marker = new naver.maps.Marker({
+        position: new naver.maps.LatLng(lat, lng),
+        map,
+        title,
+        icon: {
+          content: `<div style="background:${color};color:#fff;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.25);white-space:nowrap;">${title}</div>`,
+          anchor: new naver.maps.Point(24, 14)
+        }
+      });
+      markers.push(marker);
+    }
+
+    function renderMapRoute(originKey) {
+      const origin = ORIGINS[originKey];
+      if (!map || !origin) return;
+      clearMapOverlays();
+      const path = [
+        new naver.maps.LatLng(origin.lat, origin.lng),
+        new naver.maps.LatLng(origin.hub.lat, origin.hub.lng),
+        new naver.maps.LatLng(AIRPORT.lat, AIRPORT.lng)
+      ];
+      polyline = new naver.maps.Polyline({ map, path, strokeColor: "#1d4ed8", strokeWeight: 5, strokeOpacity: 0.85 });
+      addMarker(origin.lat, origin.lng, `출발: ${origin.name}`, "#0f172a");
+      addMarker(origin.hub.lat, origin.hub.lng, `환승: ${origin.hub.name}`, "#03c75a");
+      addMarker(AIRPORT.lat, AIRPORT.lng, `도착: ${AIRPORT.name}`, "#dc2626");
+      const bounds = new naver.maps.LatLngBounds(path[0], path[path.length - 1]);
+      bounds.extend(path[1]);
+      map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+    }
+
+    function getSelectedConditions() {
+      return Array.from(document.querySelectorAll("#conditionGroup .chip-btn.active")).map((btn) => btn.dataset.cond);
+    }
+
+    function renderAIRecommendation() {
+      const originKey = document.getElementById("originSelect").value;
+      const origin = ORIGINS[originKey];
+      const conds = getSelectedConditions();
+      let planTitle = "표준 광역 환승·셔틀 연계 루트";
+      let reasons = [];
+      let extraSteps = [...origin.steps];
+
+      if (conds.includes("luggage") || conds.includes("family")) {
+        planTitle = "환승 최소화 · 짐/동행 친화형 직결 루트";
+        extraSteps = [
+          `${origin.name}에서 환승 횟수를 줄인 거점 연계 차량(또는 수요응답형 셔틀) 탑승`,
+          `${origin.hub.name} 경유 후 무안국제공항 여객터미널 근접 하차`
+        ];
+        reasons.push("수하물·동반자 이동 부담을 줄이기 위해 계단·장거리 도보 환승 구간을 최소화했습니다.");
+      }
+      if (conds.includes("early")) {
+        planTitle = "항공편 출발 역산 · 탄력 배차 셔틀 루트";
+        extraSteps.push("탑승 수속 마감(출발 60~90분 전) 기준 역산 알림 및 심야/새벽 예비 셔틀 연계");
+        reasons.push("정규 노선 공백 시간대에는 항공 예약 기반 탄력 셔틀·호출형 이동 옵션을 우선 안내합니다.");
+      }
+      if (conds.includes("budget")) {
+        reasons.push("대중교통·통합 환승 요금 위주로 구성해 이동 비용 부담을 낮췄습니다.");
+      }
+      if (reasons.length === 0) {
+        reasons.push("출발 거점과 무안국제공항 간 예상 소요 시간과 환승 동선을 균형 있게 맞춘 기본 경로입니다.");
+      }
+
+      document.getElementById("aiRecommendationBox").innerHTML = `
+        <div class="ai-header"><strong>${planTitle}</strong><span class="ai-tag">AI 추천</span></div>
+        <div class="meta-row"><span>예상 소요: ${origin.baseTime}</span><span>·</span><span>예상 비용: ${origin.baseCost}</span></div>
+        <ol class="route-steps">${extraSteps.map((s) => `<li>${s}</li>`).join("")}</ol>
+        <div class="ai-reason"><strong>AI 추천 근거:</strong> ${reasons.join(" ")}</div>
+      `;
+    }
+
+    function renderTourCourses(tourKey) {
+      const list = TOUR_COURSES[tourKey] || [];
+      document.getElementById("tourCourseList").innerHTML = list.map((item) => `
+        <article class="course-card">
+          <h4>${item.title}</h4>
+          <p>${item.desc}</p>
+          <div class="course-foot">${item.foot}</div>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("originSelect").addEventListener("change", (e) => {
+      renderMapRoute(e.target.value);
+      renderAIRecommendation();
+    });
+    document.querySelectorAll("#conditionGroup .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+        renderAIRecommendation();
+      });
+    });
+    document.querySelectorAll("#tourTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tourTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTourCourses(btn.dataset.tour);
+      });
+    });
+
+    renderAIRecommendation();
+    renderTourCourses("gwangju");
+    window.addEventListener("load", initMap);
+  </script>
+</body>
+</html>
