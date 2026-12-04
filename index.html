@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>무안국제공항 AI 스마트 연계 모빌리티 · 맞춤 경로 비교</title>
+  <title>AI 스마트 연계 모빌리티 · 출발/경유/도착 맞춤 경로 비교</title>
   <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=v8yd4gsu3t&submodules=geocoder"></script>
   <style>
     :root {
@@ -19,6 +19,7 @@
       --flat: #0d9488;
       --walk: #7c3aed;
       --fast: #2563eb;
+      --stop: #d97706;
     }
 
     * { box-sizing: border-box; }
@@ -55,16 +56,16 @@
     }
 
     .container {
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 20px auto;
       padding: 0 20px 36px;
       display: grid;
-      grid-template-columns: 490px 1fr;
+      grid-template-columns: 510px 1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 1080px) {
+    @media (max-width: 1100px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -101,8 +102,8 @@
 
     label {
       display: block;
-      font-size: 0.83rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       margin-bottom: 6px;
       color: var(--muted);
     }
@@ -110,15 +111,15 @@
     .search-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    input[type="text"], select {
+    input[type="text"] {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: #fff;
       color: var(--ink);
     }
@@ -128,8 +129,8 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 0 16px;
-      font-size: 0.88rem;
+      padding: 0 14px;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -137,33 +138,71 @@
 
     .btn-primary:hover { background: #1e40af; }
 
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .preset-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .preset-btn {
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--ink);
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
 
     .preset-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
 
-    .origin-status {
+    .target-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .target-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .target-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .summary-box {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
       margin-bottom: 14px;
+      display: grid;
+      gap: 4px;
     }
 
     .compare-grid {
@@ -174,7 +213,7 @@
     }
 
     @media (max-width: 540px) {
-      .compare-grid { grid-template-columns: 1fr; }
+      .compare-grid, .target-selector { grid-template-columns: 1fr; }
     }
 
     .compare-card {
@@ -212,9 +251,9 @@
     }
 
     .compare-sub {
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .detail-box {
@@ -241,12 +280,12 @@
 
     .metric-item span {
       display: block;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
     .metric-item strong {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--ink);
     }
 
@@ -259,10 +298,10 @@
     .timeline li {
       position: relative;
       padding-left: 22px;
-      padding-bottom: 12px;
+      padding-bottom: 11px;
       border-left: 2px solid #cbd5e1;
       margin-left: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .timeline li:last-child {
@@ -283,7 +322,7 @@
 
     .transit-pill {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 5px;
@@ -294,11 +333,12 @@
     .pill-bus { background: #16a34a; }
     .pill-subway { background: #ea580c; }
     .pill-train { background: #2563eb; }
+    .pill-stop { background: var(--stop); }
     .pill-walk { background: #64748b; }
 
     #map {
       width: 100%;
-      height: 520px;
+      height: 540px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: #e2e8f0;
@@ -359,45 +399,53 @@
 <body>
   <header>
     <div>
-      <h1>무안국제공항 AI 스마트 연계 모빌리티</h1>
-      <p>자유 출발지 설정 · 버스/지하철/KTX 환승 안내 · 최단시간 vs 최소도보 vs 오르막적게 비교</p>
+      <h1>AI 스마트 연계 모빌리티 · 출발/경유/도착 경로 비교</h1>
+      <p>어디서 출발하든 최종 목적지까지 · 경유지 직접 지정 또는 자동 추천 · 최단시간/최소도보/오르막적게 비교</p>
     </div>
-    <div class="badge">AI Makers · 맞춤형 경로 비교</div>
+    <div class="badge">AI Makers · Route & Waypoint Engine</div>
   </header>
 
   <main class="container">
-    <!-- 좌측 컨트롤 및 경로 비교 -->
+    <!-- 좌측 컨트롤 및 비교 -->
     <div>
       <section class="panel">
-        <h2 class="panel-title"><span class="step-num">1</span>출발지 직접 설정 (검색 또는 지도 클릭)</h2>
+        <h2 class="panel-title"><span class="step-num">1</span>출발지 · 경유지 · 최종 목적지 설정</h2>
 
-        <label for="searchInput">출발지 주소·장소 검색</label>
+        <div class="target-selector" id="targetModeGroup">
+          <button type="button" class="target-btn active" data-target="origin">① 출발지 지정</button>
+          <button type="button" class="target-btn" data-target="waypoint">② 경유지 지정</button>
+          <button type="button" class="target-btn" data-target="destination">③ 최종 목적지 지정</button>
+        </div>
+
+        <label for="locationInput" id="activeTargetLabel">현재 지도 클릭/검색 대상: ① 출발지</label>
         <div class="search-row">
-          <input type="text" id="searchInput" placeholder="예: 광주대학교, 충장로, 상무지구, 목포역, 순천역" />
-          <button type="button" class="btn-primary" id="searchBtn">출발지 설정</button>
+          <input type="text" id="locationInput" placeholder="장소·주소 검색 (예: 광주대학교, 충장로, 목포역, 전주역)" />
+          <button type="button" class="btn-primary" id="applySearchBtn">적용</button>
+          <button type="button" class="btn-secondary" id="clearWaypointBtn">경유지 비우기</button>
         </div>
 
         <div class="preset-chips">
-          <button type="button" class="preset-btn" data-place="광주대학교" data-lat="35.1072" data-lng="126.8753" data-area="gwangju_south">광주대학교</button>
-          <button type="button" class="preset-btn" data-place="충장로·금남로4가역" data-lat="35.1499" data-lng="126.9169" data-area="gwangju_center">충장로·금남로</button>
-          <button type="button" class="preset-btn" data-place="상무역 (상무지구)" data-lat="35.1531" data-lng="126.8515" data-area="gwangju_west">상무지구</button>
-          <button type="button" class="preset-btn" data-place="광주송정역" data-lat="35.1376" data-lng="126.7918" data-area="songjeong">광주송정역</button>
-          <button type="button" class="preset-btn" data-place="목포역" data-lat="34.7875" data-lng="126.3876" data-area="mokpo">목포역</button>
-          <button type="button" class="preset-btn" data-place="순천역" data-lat="34.9465" data-lng="127.4876" data-area="suncheon">순천역</button>
+          <button type="button" class="preset-btn" data-name="광주대학교" data-lat="35.1072" data-lng="126.8753">광주대학교</button>
+          <button type="button" class="preset-btn" data-name="충장로·금남로4가역" data-lat="35.1499" data-lng="126.9169">충장로</button>
+          <button type="button" class="preset-btn" data-name="상무역" data-lat="35.1531" data-lng="126.8515">상무역</button>
+          <button type="button" class="preset-btn" data-name="유스퀘어(광천)" data-lat="35.1604" data-lng="126.8794">유스퀘어</button>
+          <button type="button" class="preset-btn" data-name="광주송정역" data-lat="35.1376" data-lng="126.7918">광주송정역</button>
+          <button type="button" class="preset-btn" data-name="목포역" data-lat="34.7875" data-lng="126.3876">목포역</button>
+          <button type="button" class="preset-btn" data-name="순천역" data-lat="34.9465" data-lng="127.4876">순천역</button>
+          <button type="button" class="preset-btn" data-name="전주역" data-lat="35.8496" data-lng="127.1618">전주역</button>
+          <button type="button" class="preset-btn" data-name="무안국제공항" data-lat="34.9914" data-lng="126.3828">무안국제공항</button>
         </div>
 
-        <div class="origin-status" id="originStatus">
-          현재 출발지: <strong>광주대학교</strong> (지도를 클릭해도 출발지가 변경됩니다)
-        </div>
+        <div class="summary-box" id="routeSummaryBox"></div>
 
-        <label>이동 기준별 항목 비교 (카드를 눌러 상세 환승 확인)</label>
+        <label>이동 기준별 항목 비교 (카드 클릭 시 상세 환승 확인)</label>
         <div class="compare-grid" id="compareGrid"></div>
 
         <div class="detail-box" id="routeDetailBox"></div>
       </section>
 
       <section class="panel">
-        <h2 class="panel-title"><span class="step-num">2</span>무안공항 도착 후 연계 코스</h2>
+        <h2 class="panel-title"><span class="step-num">2</span>도착 후 체류·연계 추천 코스</h2>
         <div class="tour-tabs" id="tourTabs">
           <button type="button" class="tab-btn active" data-tour="gwangju">광주 문화·미식</button>
           <button type="button" class="tab-btn" data-tour="mokpo_muan">무안·목포 해양</button>
@@ -412,316 +460,219 @@
       <section class="panel" style="padding: 14px;">
         <div id="map"></div>
         <div class="map-tip">
-          <span>💡 <strong>사용 팁:</strong> 지도 위 원하는 위치를 직접 클릭하면 해당 위치가 새 출발지로 지정됩니다.</span>
-          <span id="coordInfo">좌표: 35.1072, 126.8753</span>
+          <span id="mapClickHint">💡 위 ①/②/③ 탭을 선택한 뒤 지도를 클릭하면 해당 지점이 바로 지정됩니다.</span>
+          <span id="coordInfo">출발: 35.1072, 126.8753</span>
         </div>
       </section>
     </div>
   </main>
 
   <script>
-    const AIRPORT = {
-      name: "무안국제공항 (MWX)",
-      lat: 34.9914,
-      lng: 126.3828
+    const HUBS = [
+      { name: "함평·무안 연계 환승점", lat: 35.0650, lng: 126.5160, bus: "무안·함평 연계버스", subway: "무안읍 평지 환승", train: "목포·호남선 연계" },
+      { name: "목포종합버스터미널·목포역", lat: 34.8112, lng: 126.4165, bus: "목포-무안공항 직통", subway: "원도심 평지 버스", train: "호남선·목포역" },
+      { name: "광주송정역 환승거점", lat: 35.1376, lng: 126.7918, bus: "공항 리무진·좌석02", subway: "광주 1호선 송정역", train: "KTX·SRT·경전선" },
+      { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794, bus: "공항 직통·진월07", subway: "농성역 연계(평지)", train: "광역 시외버스" },
+      { name: "나주역·빛가람 거점", lat: 35.0144, lng: 126.7169, bus: "나주-무안 연계노선", subway: "광역버스 연계", train: "KTX 나주역" },
+      { name: "순천역·광역거점", lat: 34.9465, lng: 127.4876, bus: "전남 동부 직통·우등", subway: "동부권 간선버스", train: "경전선·전라선" }
+    ];
+
+    const PRESET_PLACES = {
+      "광주대": { name: "광주대학교", lat: 35.1072, lng: 126.8753 },
+      "충장로": { name: "충장로·금남로4가역", lat: 35.1499, lng: 126.9169 },
+      "금남로": { name: "충장로·금남로4가역", lat: 35.1499, lng: 126.9169 },
+      "상무": { name: "상무역", lat: 35.1531, lng: 126.8515 },
+      "유스퀘어": { name: "유스퀘어(광천)", lat: 35.1604, lng: 126.8794 },
+      "광천": { name: "유스퀘어(광천)", lat: 35.1604, lng: 126.8794 },
+      "송정": { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+      "목포": { name: "목포역", lat: 34.7875, lng: 126.3876 },
+      "순천": { name: "순천역", lat: 34.9465, lng: 127.4876 },
+      "전주": { name: "전주역", lat: 35.8496, lng: 127.1618 },
+      "무안공항": { name: "무안국제공항", lat: 34.9914, lng: 126.3828 },
+      "공항": { name: "무안국제공항", lat: 34.9914, lng: 126.3828 }
     };
 
     const TOUR_COURSES = {
       gwangju: [
-        { title: "양림동 역사문화마을 & 국립아시아문화전당", desc: "공항 셔틀로 광주송정역 도착 후 도시철도 1호선(문화전당역) 환승 코스", foot: "공항 → 도심 약 60분 · 추천 체류 4시간" },
-        { title: "동명동 카페거리 & 대인시장 미식 코스", desc: "문화전당역 하차 후 평지 도보 이동 중심의 로컬 미식·야간 산책 코스", foot: "평지 도보 중심 · 추천 체류 3시간" }
+        { title: "양림동 역사문화마을 & 국립아시아문화전당", desc: "도심·광역 거점 이동 후 근대 골목 산책과 전시 관람 연계 코스", foot: "추천 체류 4시간" },
+        { title: "동명동 카페거리 & 대인시장 미식 코스", desc: "평지 보행 중심의 로컬 미식·야간 문화 탐방 코스", foot: "평지 도보 위주 · 추천 체류 3시간" }
       ],
       mokpo_muan: [
-        { title: "무안 갯벌·도리포 해안 드라이브", desc: "공항 인접 서해안 노을과 수산물 미식을 즐기는 당일·1박 힐링 동선", foot: "공항 → 무안 해안 약 30분 · 추천 체류 3시간" },
-        { title: "목포 해상케이블카 & 근대역사관", desc: "무안공항 연계 시외버스로 목포역 이동 후 원도심 도보 탐방 코스", foot: "공항 → 목포 약 45분 · 추천 체류 4시간" }
+        { title: "무안 갯벌·도리포 해안 드라이브", desc: "공항 인접 서해안 노을과 수산물 미식을 즐기는 힐링 동선", foot: "공항 인접 · 추천 체류 3시간" },
+        { title: "목포 해상케이블카 & 근대역사관", desc: "유달산·다도해 조망과 항구 도시 특색을 결합한 코스", foot: "추천 체류 4시간" }
       ],
       suncheon_yeosu: [
-        { title: "순천만국가정원·습지 생태 코스", desc: "광주송정역 KTX/경전선 환승을 통한 전남 동부권 대표 생태 관광 코스", foot: "서남권 → 순천 연계 · 추천 체류 5시간" },
-        { title: "여수 해상 야경 & 수산시장 코스", desc: "순천역에서 전라선 KTX 환승으로 여수엑스포역까지 연결되는 코스", foot: "순천 → 여수 25분 · 추천 체류 4시간" }
+        { title: "순천만국가정원·습지 생태 코스", desc: "광역 철도·버스를 활용한 전남 동부권 대표 생태 관광 동선", foot: "추천 체류 5시간" },
+        { title: "여수 해상 야경 & 수산시장 코스", desc: "해안 경관과 로컬 미식을 결합한 체류형 확장 코스", foot: "추천 체류 4시간" }
       ]
     };
 
-    let currentOrigin = {
-      name: "광주대학교",
-      lat: 35.1072,
-      lng: 126.8753,
-      area: "gwangju_south"
-    };
-    let selectedMode = "fast";
+    let activeTargetMode = "origin"; // origin | waypoint | destination
+    let selectedCompareMode = "fast"; // fast | walk | flat
+
+    let originPoint = { name: "광주대학교", lat: 35.1072, lng: 126.8753 };
+    let waypointPoint = null; // { name, lat, lng } 또는 null (자동 추천)
+    let destinationPoint = { name: "무안국제공항", lat: 34.9914, lng: 126.3828 };
+
     let currentOptions = {};
     let map = null;
     let markers = [];
     let polyline = null;
 
-    // 좌표 기반 권역 판별
-    function detectArea(lat, lng, label) {
-      if (label.includes("광주대") || (lat < 35.125 && lng > 126.85)) return "gwangju_south";
-      if (label.includes("송정") || (lng > 126.75 && lng <= 126.83 && lat > 35.10)) return "songjeong";
-      if (label.includes("상무") || (lng > 126.83 && lng <= 126.88 && lat >= 35.125)) return "gwangju_west";
-      if (lng > 126.88 && lat >= 35.12) return "gwangju_center";
-      if (lat < 34.92 && lng < 126.55) return "mokpo";
-      if (lng > 127.15) return "suncheon";
-      return "gwangju_west";
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLng / 2) *
+          Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // 출발지별 3가지 비교 경로(최단 시간 / 최소 도보 / 오르막 적게) 생성
-    function buildRouteOptions(origin) {
-      const area = origin.area;
-
-      if (area === "gwangju_south") {
+    // 출발지와 도착지 사이/인접 기준으로 가장 자연스러운 거점 자동 선택
+    function findBestHub(from, to) {
+      const directKm = calcDistanceKm(from.lat, from.lng, to.lat, to.lng);
+      if (directKm < 12) {
         return {
-          fast: {
-            label: "최단 시간",
-            badgeClass: "mode-fast",
-            totalTime: "62분",
-            walkMin: "9분",
-            slope: "보통 (경사 2구간)",
-            fare: "7,450원",
-            transfers: "환승 1회",
-            hub: { name: "광주송정역 환승센터", lat: 35.1376, lng: 126.7918 },
-            steps: [
-              { type: "walk", tag: "도보 4분", text: `${origin.name} 정문 → 효덕교차로 방면 정류장 이동 (완만한 내리막)` },
-              { type: "bus", tag: "좌석02 / 송정19", text: "급행·간선버스 탑승 → 광주송정역 하차 (약 23분)" },
-              { type: "walk", tag: "도보 5분", text: "광주송정역 광장 횡단보도 건너 공항 리무진 승강장 이동" },
-              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 → 여객터미널 도착 (약 30분)" }
-            ]
-          },
-          walk: {
-            label: "최소 도보",
-            badgeClass: "mode-walk",
-            totalTime: "74분",
-            walkMin: "3분",
-            slope: "낮음 (평지 위주)",
-            fare: "7,450원",
-            transfers: "환승 1회",
-            hub: { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794 },
-            steps: [
-              { type: "walk", tag: "도보 1분", text: `${origin.name} 교내·정문 바로 앞 정류장 탑승` },
-              { type: "bus", tag: "진월07 / 봉선27", text: "간선버스 탑승 → 유스퀘어(광천터미널) 정문 하차 (약 28분)" },
-              { type: "walk", tag: "도보 2분", text: "터미널 건물 내부 평지 이동 후 무안공항행 승차홈 탑승" },
-              { type: "bus", tag: "시외·공항직통", text: "무안국제공항 직통버스 탑승 → 터미널 1층 바로 앞 하차 (약 43분)" }
-            ]
-          },
-          flat: {
-            label: "오르막 적게",
-            badgeClass: "mode-flat",
-            totalTime: "71분",
-            walkMin: "5분",
-            slope: "최소 (경사도 1% 이하 · 엘리베이터 연계)",
-            fare: "7,450원",
-            transfers: "환승 2회",
-            hub: { name: "남광주역 → 광주송정역", lat: 35.1376, lng: 126.7918 },
-            steps: [
-              { type: "walk", tag: "도보 2분", text: `${origin.name} 출발 → 평지 구간 정류장 이동 (계단·언덕 없음)` },
-              { type: "bus", tag: "지원45 / 금남59", text: "저상버스 탑승 → 남광주역(도시철도 1호선) 하차 (약 14분)" },
-              { type: "subway", tag: "광주 1호선", text: "엘리베이터 이용 승강장 이동 → 광주송정역 하차 (약 22분, 평지 환승)" },
-              { type: "bus", tag: "공항셔틀·직행", text: "광주송정역 1번 출구 앞 평지 승강장에서 공항 직행 탑승 (약 30분)" }
-            ]
-          }
+          name: "인접 간선·셔틀 직접 연계",
+          lat: (from.lat + to.lat) / 2,
+          lng: (from.lng + to.lng) / 2,
+          bus: "지역 간선·공항 셔틀",
+          subway: "인접 정류장 평지 연계",
+          train: "인접 역·터미널 연계",
+          directKm
         };
       }
 
-      if (area === "gwangju_center") {
-        return {
-          fast: {
-            label: "최단 시간",
-            badgeClass: "mode-fast",
-            totalTime: "58분",
-            walkMin: "7분",
-            slope: "낮음",
-            fare: "7,450원",
-            transfers: "환승 1회",
-            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
-            steps: [
-              { type: "walk", tag: "도보 4분", text: `${origin.name} → 금남로4가역(또는 문화전당역) 이동` },
-              { type: "subway", tag: "광주 1호선", text: "평동 방면 열차 탑승 → 광주송정역 하차 (약 21분)" },
-              { type: "walk", tag: "도보 3분", text: "광주송정역 공항 연계버스 정류장 이동" },
-              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 → 여객터미널 도착 (약 30분)" }
-            ]
-          },
-          walk: {
-            label: "최소 도보",
-            badgeClass: "mode-walk",
-            totalTime: "68분",
-            walkMin: "3분",
-            slope: "낮음",
-            fare: "7,450원",
-            transfers: "환승 1회",
-            hub: { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794 },
-            steps: [
-              { type: "walk", tag: "도보 1분", text: `${origin.name} 인근 시내버스 정류장 바로 탑승` },
-              { type: "bus", tag: "금남58 / 첨단09", text: "간선버스 탑승 → 유스퀘어(광천터미널) 정문 하차 (약 22분)" },
-              { type: "walk", tag: "도보 2분", text: "터미널 실내 평지 이동 후 무안공항행 승차홈 탑승" },
-              { type: "bus", tag: "시외·공항직통", text: "무안국제공항 직통버스 탑승 (약 43분)" }
-            ]
-          },
-          flat: {
-            label: "오르막 적게",
-            badgeClass: "mode-flat",
-            totalTime: "60분",
-            walkMin: "6분",
-            slope: "최소 (전 구간 엘리베이터·평지 환승)",
-            fare: "7,450원",
-            transfers: "환승 1회",
-            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
-            steps: [
-              { type: "walk", tag: "도보 3분", text: `${origin.name} → 지하철 엘리베이터 출입구 평지 이동` },
-              { type: "subway", tag: "광주 1호선", text: "전 역사 스크린도어·엘리베이터 완비 구간 → 광주송정역 하차 (약 21분)" },
-              { type: "walk", tag: "도보 3분", text: "광주송정역 엘리베이터 이용 지상 평지 승강장 이동" },
-              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 여객터미널 1층 평지 하차 (약 30분)" }
-            ]
-          }
-        };
-      }
+      let best = HUBS[0];
+      let bestScore = Infinity;
 
-      if (area === "mokpo") {
-        return {
-          fast: {
-            label: "최단 시간",
-            badgeClass: "mode-fast",
-            totalTime: "42분",
-            walkMin: "5분",
-            slope: "낮음",
-            fare: "5,200원",
-            transfers: "직통 (환승 0회)",
-            hub: { name: "무안읍 경유", lat: 34.9905, lng: 126.4816 },
-            steps: [
-              { type: "walk", tag: "도보 4분", text: `${origin.name} → 목포역·버스터미널 방면 공항 연계 정류장 이동` },
-              { type: "bus", tag: "목포-무안공항 직통", text: "무안국제공항 방면 시외·공항버스 탑승 (약 37분)" },
-              { type: "walk", tag: "도보 1분", text: "무안국제공항 여객터미널 출국장 바로 앞 하차" }
-            ]
-          },
-          walk: {
-            label: "최소 도보",
-            badgeClass: "mode-walk",
-            totalTime: "46분",
-            walkMin: "2분",
-            slope: "최소",
-            fare: "5,200원",
-            transfers: "환승 1회",
-            hub: { name: "목포종합버스터미널", lat: 34.8112, lng: 126.4165 },
-            steps: [
-              { type: "walk", tag: "도보 1분", text: `${origin.name} 바로 앞 시내버스 정류장 탑승` },
-              { type: "bus", tag: "시내 1번 / 200번", text: "목포종합버스터미널 정문 하차 (약 12분)" },
-              { type: "walk", tag: "도보 1분", text: "터미널 승차홈 평지 이동 후 무안공항행 탑승 (약 32분)" }
-            ]
-          },
-          flat: {
-            label: "오르막 적게",
-            badgeClass: "mode-flat",
-            totalTime: "44분",
-            walkMin: "4분",
-            slope: "최소 (해안·간선 평지 노선)",
-            fare: "5,200원",
-            transfers: "직통 (환승 0회)",
-            hub: { name: "무안읍 평지 환승점", lat: 34.9905, lng: 126.4816 },
-            steps: [
-              { type: "walk", tag: "도보 3분", text: `${origin.name} 평지 보행로 이용 정류장 접근 (언덕 구간 우회)` },
-              { type: "bus", tag: "목포-무안공항 직통", text: "저상·리무진 차량 탑승 → 무안국제공항 도착 (약 40분)" }
-            ]
-          }
-        };
+      for (const hub of HUBS) {
+        const d1 = calcDistanceKm(from.lat, from.lng, hub.lat, hub.lng);
+        const d2 = calcDistanceKm(hub.lat, hub.lng, to.lat, to.lng);
+        const score = d1 + d2 - directKm * 0.15;
+        if (score < bestScore) {
+          bestScore = score;
+          best = hub;
+        }
       }
+      return { ...best, directKm };
+    }
 
-      if (area === "suncheon") {
-        return {
-          fast: {
-            label: "최단 시간",
-            badgeClass: "mode-fast",
-            totalTime: "138분",
-            walkMin: "8분",
-            slope: "낮음",
-            fare: "18,400원",
-            transfers: "환승 1회",
-            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
-            steps: [
-              { type: "walk", tag: "도보 4분", text: `${origin.name} 출발 → 순천역/광역터미널 이동` },
-              { type: "train", tag: "경전선 / 광역직통", text: "순천 → 광주송정역 이동 (약 98분)" },
-              { type: "walk", tag: "도보 4분", text: "광주송정역 공항 리무진 승강장 환승" },
-              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 (약 32분)" }
-            ]
-          },
-          walk: {
-            label: "최소 도보",
-            badgeClass: "mode-walk",
-            totalTime: "148분",
-            walkMin: "4분",
-            slope: "최소",
-            fare: "17,900원",
-            transfers: "환승 1회",
-            hub: { name: "유스퀘어(광천터미널)", lat: 35.1604, lng: 126.8794 },
-            steps: [
-              { type: "walk", tag: "도보 2분", text: `${origin.name} → 순천종합버스터미널 승차홈 이동` },
-              { type: "bus", tag: "순천-광주 우등직통", text: "순천 → 광주 유스퀘어 하차 (약 100분)" },
-              { type: "walk", tag: "도보 2분", text: "동일 건물 내 무안공항 승차홈 평지 이동 (약 44분)" }
-            ]
-          },
-          flat: {
-            label: "오르막 적게",
-            badgeClass: "mode-flat",
-            totalTime: "142분",
-            walkMin: "6분",
-            slope: "최소 (역사·터미널 무장애 환승)",
-            fare: "18,400원",
-            transfers: "환승 1회",
-            hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
-            steps: [
-              { type: "walk", tag: "도보 3분", text: `${origin.name} 엘리베이터·평지 동선으로 열차 탑승` },
-              { type: "train", tag: "경전선 열차", text: "광주송정역 하차 후 무장애 평지 출구 이용 (약 100분)" },
-              { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 여객터미널 1층 도착 (약 33분)" }
-            ]
-          }
-        };
-      }
+    function buildOptionsForSegment(from, to, stopoverName, isStopoverCustom) {
+      const distKm = calcDistanceKm(from.lat, from.lng, to.lat, to.lng);
+      const roadFactor = 1.28;
+      const estKm = Math.max(2, distKm * roadFactor);
 
-      // 기본값: 광주 서구·광산구·광주송정역 권역
+      // 이동수단 기준 대략적 분속 환산 (시내·광역·철도 혼합)
+      const fastMin = Math.max(12, Math.round((estKm / 52) * 60 + 8));
+      const walkMinTotal = Math.max(15, Math.round((estKm / 44) * 60 + 11));
+      const flatMinTotal = Math.max(14, Math.round((estKm / 46) * 60 + 9));
+
+      const baseFare = Math.round((1500 + estKm * 125) / 100) * 100;
+      const walkFare = Math.round((1500 + estKm * 130) / 100) * 100;
+      const flatFare = Math.round((1500 + estKm * 128) / 100) * 100;
+
+      const stopText = stopoverName
+        ? isStopoverCustom
+          ? `경유지 [${stopoverName}] 경유`
+          : `거점 [${stopoverName}] 연계`
+        : "직선·간선 연결";
+
       return {
         fast: {
           label: "최단 시간",
           badgeClass: "mode-fast",
-          totalTime: "46분",
-          walkMin: "6분",
-          slope: "낮음",
-          fare: "6,800원",
-          transfers: "환승 1회",
-          hub: { name: "광주송정역 환승거점", lat: 35.1376, lng: 126.7918 },
+          totalTime: `${fastMin}분`,
+          walkMin: distKm < 8 ? "4분" : "7분",
+          slope: "보통",
+          fare: `${baseFare.toLocaleString()}원`,
+          transfers: stopoverName ? "경유/환승 1회" : "직통·최소환승",
           steps: [
-            { type: "walk", tag: "도보 3분", text: `${origin.name} → 인근 도시철도 1호선 역 이동` },
-            { type: "subway", tag: "광주 1호선", text: "평동 방면 탑승 → 광주송정역 하차 (약 10분)" },
-            { type: "walk", tag: "도보 3분", text: "광주송정역 공항 연계 리무진 승강장 이동" },
-            { type: "bus", tag: "공항셔틀·직행", text: "무안국제공항 직행 리무진 탑승 (약 30분)" }
+            { type: "walk", tag: "도보 3~4분", text: `${from.name} 출발 → 가장 가까운 급행·간선 정류장/역 이동` },
+            stopoverName
+              ? { type: isStopoverCustom ? "stop" : "bus", tag: isStopoverCustom ? "경유지 설정" : "간선·급행", text: `${stopText} (${estKm.toFixed(1)}km 구간 이동)` }
+              : { type: "bus", tag: "직행·간선", text: `${from.name} → ${to.name} 주요 간선 축 이동 (약 ${estKm.toFixed(1)}km)` },
+            { type: "walk", tag: "도보 2~3분", text: `${to.name} 도착 구역 하차 및 목적지 진입` }
           ]
         },
         walk: {
           label: "최소 도보",
           badgeClass: "mode-walk",
-          totalTime: "54분",
-          walkMin: "3분",
+          totalTime: `${walkMinTotal}분`,
+          walkMin: distKm < 8 ? "2분" : "3분",
           slope: "낮음",
-          fare: "6,800원",
-          transfers: "환승 1회",
-          hub: { name: "유스퀘어 / 송정 거점", lat: 35.1376, lng: 126.7918 },
+          fare: `${walkFare.toLocaleString()}원`,
+          transfers: stopoverName ? "정문/실내 환승" : "도보 최소화",
           steps: [
-            { type: "walk", tag: "도보 1분", text: `${origin.name} 바로 앞 버스 정류장 탑승` },
-            { type: "bus", tag: "좌석02 / 첨단09", text: "광주송정역(또는 광천터미널) 정문 바로 앞 하차 (약 18분)" },
-            { type: "walk", tag: "도보 2분", text: "하차 지점 인근 공항 직행버스 환승 (약 33분)" }
+            { type: "walk", tag: "도보 1분", text: `${from.name} 바로 앞 정류장·승강장 탑승 (장거리 도보 생략)` },
+            stopoverName
+              ? { type: isStopoverCustom ? "stop" : "bus", tag: isStopoverCustom ? "경유지 설정" : "저상·직결버스", text: `${stopText} 이동 (도보 1~2분 거리 승강장 연계)` }
+              : { type: "bus", tag: "근접 정류장", text: `${to.name} 출입구 최인접 정류장 하차` },
+            { type: "walk", tag: "도보 1~2분", text: `하차 지점에서 ${to.name} 실내·정문까지 최단 도보 이동` }
           ]
         },
         flat: {
           label: "오르막 적게",
           badgeClass: "mode-flat",
-          totalTime: "48분",
-          walkMin: "5분",
-          slope: "최소 (경사도 1% 이하 평지 환승)",
-          fare: "6,800원",
-          transfers: "환승 1회",
-          hub: { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
+          totalTime: `${flatMinTotal}분`,
+          walkMin: distKm < 8 ? "4분" : "5분",
+          slope: "최소 (평지·엘리베이터 우선)",
+          fare: `${flatFare.toLocaleString()}원`,
+          transfers: "무장애·평지 우선",
           steps: [
-            { type: "walk", tag: "도보 2분", text: `${origin.name} 평지 보도 이용 지하철 엘리베이터 탑승` },
-            { type: "subway", tag: "광주 1호선", text: "계단 없는 엘리베이터 동선 → 광주송정역 하차 (약 11분)" },
-            { type: "bus", tag: "공항셔틀·직행", text: "광주송정역 평지 승강장에서 공항 직행 탑승 (약 30분)" }
+            { type: "walk", tag: "도보 2~3분", text: `${from.name} → 경사 구간·계단을 피한 평지 보도 및 엘리베이터 이동` },
+            stopoverName
+              ? { type: isStopoverCustom ? "stop" : "subway", tag: isStopoverCustom ? "경유지 설정" : "평지·철도 연계", text: `${stopText} 이동 (엘리베이터·저상차량 우선)` }
+              : { type: "subway", tag: "평지 노선", text: `구릉지·고저차 구간 우회 노선으로 ${to.name} 접근` },
+            { type: "walk", tag: "도보 2분", text: `${to.name} 무장애 출입구·1층 평지 동선으로 도착` }
           ]
         }
+      };
+    }
+
+    function mergeOptionPair(optA, optB) {
+      const parseMin = (str) => parseInt(str.replace(/[^0-9]/g, ""), 10) || 0;
+      const parseWon = (str) => parseInt(str.replace(/[^0-9]/g, ""), 10) || 0;
+
+      const sumMin = parseMin(optA.totalTime) + parseMin(optB.totalTime);
+      const sumWalk = parseMin(optA.walkMin) + parseMin(optB.walkMin);
+      const sumWon = parseWon(optA.fare) + parseWon(optB.fare);
+
+      return {
+        label: optA.label,
+        badgeClass: optA.badgeClass,
+        totalTime: `${sumMin}분`,
+        walkMin: `${sumWalk}분`,
+        slope: optA.slope,
+        fare: `${sumWon.toLocaleString()}원`,
+        transfers: "경유 1회",
+        steps: [...optA.steps, ...optB.steps]
+      };
+    }
+
+    function buildAllOptions() {
+      if (waypointPoint) {
+        const seg1 = buildOptionsForSegment(originPoint, waypointPoint, waypointPoint.name, true);
+        const seg2 = buildOptionsForSegment(waypointPoint, destinationPoint, null, false);
+        return {
+          fast: mergeOptionPair(seg1.fast, seg2.fast),
+          walk: mergeOptionPair(seg1.walk, seg2.walk),
+          flat: mergeOptionPair(seg1.flat, seg2.flat),
+          routePoints: [originPoint, waypointPoint, destinationPoint]
+        };
+      }
+
+      const bestHub = findBestHub(originPoint, destinationPoint);
+      const opts = buildOptionsForSegment(originPoint, destinationPoint, bestHub.name, false);
+      return {
+        fast: opts.fast,
+        walk: opts.walk,
+        flat: opts.flat,
+        routePoints: [originPoint, bestHub, destinationPoint]
       };
     }
 
@@ -729,16 +680,16 @@
       if (typeof naver === "undefined" || !naver.maps) return;
 
       map = new naver.maps.Map("map", {
-        center: new naver.maps.LatLng(35.03, 126.62),
+        center: new naver.maps.LatLng(35.03, 126.65),
         zoom: 9,
         mapTypeControl: true
       });
 
-      // 지도 직접 클릭 시 출발지 변경
       naver.maps.Event.addListener(map, "click", function (e) {
         const lat = e.coord.lat();
         const lng = e.coord.lng();
-        updateOrigin(`지도 선택 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lng);
+        const label = `지도 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        setLocationByMode(activeTargetMode, label, lat, lng);
       });
 
       refreshAll();
@@ -768,17 +719,13 @@
     }
 
     function renderMap() {
-      if (!map || !currentOptions[selectedMode]) return;
+      if (!map || !currentOptions.routePoints) return;
       clearMapOverlays();
 
-      const opt = currentOptions[selectedMode];
-      const path = [
-        new naver.maps.LatLng(currentOrigin.lat, currentOrigin.lng),
-        new naver.maps.LatLng(opt.hub.lat, opt.hub.lng),
-        new naver.maps.LatLng(AIRPORT.lat, AIRPORT.lng)
-      ];
-
-      const strokeColor = selectedMode === "fast" ? "#2563eb" : selectedMode === "walk" ? "#7c3aed" : "#0d9488";
+      const pts = currentOptions.routePoints;
+      const path = pts.map((p) => new naver.maps.LatLng(p.lat, p.lng));
+      const strokeColor =
+        selectedCompareMode === "fast" ? "#2563eb" : selectedCompareMode === "walk" ? "#7c3aed" : "#0d9488";
 
       polyline = new naver.maps.Polyline({
         map,
@@ -788,13 +735,37 @@
         strokeOpacity: 0.88
       });
 
-      addMarker(currentOrigin.lat, currentOrigin.lng, `출발: ${currentOrigin.name}`, "#0f172a");
-      addMarker(opt.hub.lat, opt.hub.lng, `환승: ${opt.hub.name}`, "#03c75a");
-      addMarker(AIRPORT.lat, AIRPORT.lng, `도착: ${AIRPORT.name}`, "#dc2626");
+      addMarker(originPoint.lat, originPoint.lng, `출발: ${originPoint.name}`, "#0f172a");
+      if (waypointPoint) {
+        addMarker(waypointPoint.lat, waypointPoint.lng, `경유: ${waypointPoint.name}`, "#d97706");
+      } else if (pts[1]) {
+        addMarker(pts[1].lat, pts[1].lng, `추천거점: ${pts[1].name}`, "#03c75a");
+      }
+      addMarker(destinationPoint.lat, destinationPoint.lng, `도착: ${destinationPoint.name}`, "#dc2626");
 
       const bounds = new naver.maps.LatLngBounds(path[0], path[path.length - 1]);
-      bounds.extend(path[1]);
+      path.forEach((ll) => bounds.extend(ll));
       map.fitBounds(bounds, { top: 55, right: 55, bottom: 55, left: 55 });
+    }
+
+    function renderSummary() {
+      const totalKm = waypointPoint
+        ? calcDistanceKm(originPoint.lat, originPoint.lng, waypointPoint.lat, waypointPoint.lng) +
+          calcDistanceKm(waypointPoint.lat, waypointPoint.lng, destinationPoint.lat, destinationPoint.lng)
+        : calcDistanceKm(originPoint.lat, originPoint.lng, destinationPoint.lat, destinationPoint.lng);
+
+      const viaLabel = waypointPoint
+        ? `<strong>${waypointPoint.name}</strong> (사용자 지정)`
+        : `<strong>${currentOptions.routePoints[1]?.name || "자동 계산"}</strong> (자동 최적 거점)`;
+
+      document.getElementById("routeSummaryBox").innerHTML = `
+        <div>① 출발지: <strong>${originPoint.name}</strong></div>
+        <div>② 경유지: ${viaLabel}</div>
+        <div>③ 최종 목적지: <strong>${destinationPoint.name}</strong> · 직선거리 약 <strong>${totalKm.toFixed(1)}km</strong></div>
+      `;
+
+      document.getElementById("coordInfo").textContent =
+        `출발(${originPoint.lat.toFixed(3)}, ${originPoint.lng.toFixed(3)}) → 도착(${destinationPoint.lat.toFixed(3)}, ${destinationPoint.lng.toFixed(3)})`;
     }
 
     function renderComparison() {
@@ -803,7 +774,7 @@
 
       grid.innerHTML = modes.map((key) => {
         const opt = currentOptions[key];
-        const activeClass = key === selectedMode ? "active" : "";
+        const activeClass = key === selectedCompareMode ? "active" : "";
         return `
           <div class="compare-card ${activeClass}" data-mode="${key}">
             <span class="mode-badge ${opt.badgeClass}">${opt.label}</span>
@@ -816,7 +787,7 @@
 
       grid.querySelectorAll(".compare-card").forEach((card) => {
         card.addEventListener("click", () => {
-          selectedMode = card.dataset.mode;
+          selectedCompareMode = card.dataset.mode;
           renderComparison();
           renderDetail();
           renderMap();
@@ -825,19 +796,20 @@
     }
 
     function renderDetail() {
-      const opt = currentOptions[selectedMode];
+      const opt = currentOptions[selectedCompareMode];
       const pillClassMap = {
         bus: "pill-bus",
         subway: "pill-subway",
         train: "pill-train",
+        stop: "pill-stop",
         walk: "pill-walk"
       };
 
       document.getElementById("routeDetailBox").innerHTML = `
         <div class="metric-bars">
-          <div class="metric-item"><span>총 소요·요금</span><strong>${opt.totalTime} / ${opt.fare}</strong></div>
+          <div class="metric-item"><span>예상 시간·요금</span><strong>${opt.totalTime} / ${opt.fare}</strong></div>
           <div class="metric-item"><span>총 도보 시간</span><strong>${opt.walkMin}</strong></div>
-          <div class="metric-item"><span>경사·오르막</span><strong>${opt.slope.split("(")[0].trim()}</strong></div>
+          <div class="metric-item"><span>오르막·경사</span><strong>${opt.slope.split("(")[0].trim()}</strong></div>
         </div>
         <ul class="timeline">
           ${opt.steps.map((s) => `
@@ -851,60 +823,43 @@
     }
 
     function refreshAll() {
-      currentOptions = buildRouteOptions(currentOrigin);
-      document.getElementById("originStatus").innerHTML = `
-        현재 출발지: <strong>${currentOrigin.name}</strong> (지도를 클릭하거나 검색해 변경 가능)
-      `;
-      document.getElementById("coordInfo").textContent = `출발 좌표: ${currentOrigin.lat.toFixed(4)}, ${currentOrigin.lng.toFixed(4)}`;
+      currentOptions = buildAllOptions();
+      renderSummary();
       renderComparison();
       renderDetail();
       renderMap();
     }
 
-    function updateOrigin(name, lat, lng) {
-      currentOrigin = {
-        name,
-        lat,
-        lng,
-        area: detectArea(lat, lng, name)
-      };
+    function setLocationByMode(mode, name, lat, lng) {
+      if (mode === "origin") {
+        originPoint = { name, lat, lng };
+      } else if (mode === "waypoint") {
+        waypointPoint = { name, lat, lng };
+      } else if (mode === "destination") {
+        destinationPoint = { name, lat, lng };
+      }
       refreshAll();
     }
 
     function handleSearch() {
-      const query = document.getElementById("searchInput").value.trim();
+      const query = document.getElementById("locationInput").value.trim();
       if (!query) return;
 
-      // 내장 주요 거점 우선 매칭
-      const presetMap = {
-        "광주대": { name: "광주대학교", lat: 35.1072, lng: 126.8753 },
-        "충장로": { name: "충장로·금남로4가역", lat: 35.1499, lng: 126.9169 },
-        "금남로": { name: "충장로·금남로4가역", lat: 35.1499, lng: 126.9169 },
-        "상무": { name: "상무역 (상무지구)", lat: 35.1531, lng: 126.8515 },
-        "송정": { name: "광주송정역", lat: 35.1376, lng: 126.7918 },
-        "유스퀘어": { name: "유스퀘어 (광천터미널)", lat: 35.1604, lng: 126.8794 },
-        "광천": { name: "유스퀘어 (광천터미널)", lat: 35.1604, lng: 126.8794 },
-        "목포": { name: "목포역", lat: 34.7875, lng: 126.3876 },
-        "순천": { name: "순천역", lat: 34.9465, lng: 127.4876 },
-        "나주": { name: "나주역 (빛가람혁신도시)", lat: 35.0144, lng: 126.7169 }
-      };
-
-      for (const key of Object.keys(presetMap)) {
+      for (const key of Object.keys(PRESET_PLACES)) {
         if (query.includes(key)) {
-          const item = presetMap[key];
-          updateOrigin(item.name, item.lat, item.lng);
+          const p = PRESET_PLACES[key];
+          setLocationByMode(activeTargetMode, p.name, p.lat, p.lng);
           return;
         }
       }
 
-      // 네이버 지도 Geocoding API 검색 시도
       if (typeof naver !== "undefined" && naver.maps && naver.maps.Service) {
         naver.maps.Service.geocode({ query }, function (status, response) {
           if (status === naver.maps.Service.Status.OK && response.v2.addresses.length > 0) {
             const addr = response.v2.addresses[0];
-            updateOrigin(query, parseFloat(addr.y), parseFloat(addr.x));
+            setLocationByMode(activeTargetMode, query, parseFloat(addr.y), parseFloat(addr.x));
           } else {
-            alert("정확한 주소를 찾지 못했습니다. 지도에서 출발 위치를 직접 클릭하거나 '광주 서구 치평동'처럼 주소를 입력해 보세요.");
+            alert("위치를 찾지 못했습니다. 지도에서 직접 클릭하거나 주요 거점명을 입력해 주세요.");
           }
         });
       }
@@ -921,15 +876,40 @@
       `).join("");
     }
 
-    document.getElementById("searchBtn").addEventListener("click", handleSearch);
-    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+    document.querySelectorAll("#targetModeGroup .target-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#targetModeGroup .target-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTargetMode = btn.dataset.target;
+
+        const labelMap = {
+          origin: "현재 지도 클릭/검색 대상: ① 출발지",
+          waypoint: "현재 지도 클릭/검색 대상: ② 경유지",
+          destination: "현재 지도 클릭/검색 대상: ③ 최종 목적지"
+        };
+        document.getElementById("activeTargetLabel").textContent = labelMap[activeTargetMode];
+      });
+    });
+
+    document.getElementById("applySearchBtn").addEventListener("click", handleSearch);
+    document.getElementById("locationInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleSearch();
+    });
+
+    document.getElementById("clearWaypointBtn").addEventListener("click", () => {
+      waypointPoint = null;
+      refreshAll();
     });
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.getElementById("searchInput").value = btn.dataset.place;
-        updateOrigin(btn.dataset.place, parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lng));
+        document.getElementById("locationInput").value = btn.dataset.name;
+        setLocationByMode(
+          activeTargetMode,
+          btn.dataset.name,
+          parseFloat(btn.dataset.lat),
+          parseFloat(btn.dataset.lng)
+        );
       });
     });
 
@@ -946,4 +926,3 @@
   </script>
 </body>
 </html>
-
