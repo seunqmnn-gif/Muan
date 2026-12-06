@@ -526,6 +526,9 @@
       align-items: center;
       gap: 9px;
       cursor: pointer;
+      margin: 0;
+      color: var(--ink);
+      flex: 1;
     }
 
     .check-left input[type="checkbox"] {
@@ -533,6 +536,29 @@
       height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .delete-item-btn {
+      border: 1px solid #fecaca;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .delete-item-btn:hover {
+      background: #fca5a5;
     }
 
     .checked-text {
@@ -729,7 +755,7 @@
         <label for="packInput">챙겨야 할 짐이나 여행 조건을 입력하세요 (쉼표로 구분)</label>
         <div class="search-row">
           <input type="text" id="packInput" placeholder="예: 여권, 보조배터리, 스킨로션 150ml, 상비약, 겨울외투" />
-          <button type="button" class="btn-primary" id="addPackBtn">체크리스트 생성</button>
+          <button type="button" class="btn-primary" id="addPackBtn">항목 추가</button>
         </div>
         <div class="pack-quick-tags">
           <button type="button" class="pack-tag-btn" data-pack="여권·신분증, 항공권(E-티켓), 보조배터리, 충전기">+ 필수 기본세트</button>
@@ -827,7 +853,6 @@
       }
     ];
 
-    // 실제 조회된 주요 노선 프리셋 (광주대 <-> 무안공항 등)
     const VERIFIED_ROUTES = [
       {
         match: (o, d) => o.name.includes("광주대") && (d.name.includes("무안") || d.name.includes("공항")),
@@ -981,11 +1006,17 @@
     let waypointPoint = null;
     let destinationPoint = { ...SCENARIOS.sc1.destination };
 
+    let itemSeq = 100;
+    function makeItemId() {
+      itemSeq += 1;
+      return `pack_${Date.now()}_${itemSeq}`;
+    }
+
     let packingItems = [
-      { id: 1, text: "여권 및 항공권(E-티켓)", rule: "기내 휴대 필수", ruleClass: "rule-cabin", checked: true },
-      { id: 2, text: "보조배터리 (용량 표기 확인)", rule: "기내 반입 필수 · 위탁 금지", ruleClass: "rule-cabin", checked: false },
-      { id: 3, text: "스킨·로션·액체류 (100ml 초과 시)", rule: "위탁 수하물 권장", ruleClass: "rule-checked", checked: false },
-      { id: 4, text: "개인 상비약 및 충전 케이블", rule: "반입 가능", ruleClass: "rule-ok", checked: false }
+      { id: "pack_init_1", text: "여권 및 항공권(E-티켓)", rule: "기내 휴대 필수", ruleClass: "rule-cabin", checked: true },
+      { id: "pack_init_2", text: "보조배터리 (용량 표기 확인)", rule: "기내 반입 필수 · 위탁 금지", ruleClass: "rule-cabin", checked: false },
+      { id: "pack_init_3", text: "스킨·로션·액체류 (100ml 초과 시)", rule: "위탁 수하물 권장", ruleClass: "rule-checked", checked: false },
+      { id: "pack_init_4", text: "개인 상비약 및 충전 케이블", rule: "반입 가능", ruleClass: "rule-ok", checked: false }
     ];
 
     let currentOptions = {};
@@ -1071,7 +1102,6 @@
     }
 
     function buildSegmentDetail(from, to, customStopName) {
-      // 실제 노선 매핑 우선 확인 (대중교통 + 경유지 미지정 시)
       if (vehicleType === "transit" && !customStopName) {
         const verified = VERIFIED_ROUTES.find((r) => r.match(from, to));
         if (verified) {
@@ -1140,7 +1170,6 @@
         };
       }
 
-      // 대중교통 일반 구간: 환승 대기·승하차 여유 시간(시외/연계 시 +35분)을 반영해 과소추정 방지
       const nearFrom = findNearestHub(from);
       const isIntercity = roadKm > 18;
       const transferWaitMin = isIntercity ? 35 : 8;
@@ -1390,6 +1419,11 @@
 
     function renderChecklist() {
       const box = document.getElementById("checklistBox");
+      if (packingItems.length === 0) {
+        box.innerHTML = `<div class="check-item" style="color: var(--muted);">등록된 짐 항목이 없습니다. 위 입력창이나 빠른 태그로 항목을 추가해 보세요.</div>`;
+        return;
+      }
+
       box.innerHTML = packingItems
         .map(
           (item) => `
@@ -1398,7 +1432,10 @@
               <input type="checkbox" data-id="${item.id}" ${item.checked ? "checked" : ""} />
               <span class="${item.checked ? "checked-text" : ""}">${item.text}</span>
             </label>
-            <span class="rule-badge ${item.ruleClass}">${item.rule}</span>
+            <div class="check-right">
+              <span class="rule-badge ${item.ruleClass}">${item.rule}</span>
+              <button type="button" class="delete-item-btn" data-del-id="${item.id}" title="항목 삭제">✕</button>
+            </div>
           </div>
         `
         )
@@ -1406,9 +1443,19 @@
 
       box.querySelectorAll("input[type='checkbox']").forEach((cb) => {
         cb.addEventListener("change", () => {
-          const id = parseInt(cb.dataset.id, 10);
-          const target = packingItems.find((i) => i.id === id);
-          if (target) target.checked = cb.checked;
+          const targetId = cb.dataset.id;
+          const target = packingItems.find((i) => i.id === targetId);
+          if (target) {
+            target.checked = cb.checked;
+          }
+          renderChecklist();
+        });
+      });
+
+      box.querySelectorAll(".delete-item-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const delId = btn.dataset.delId;
+          packingItems = packingItems.filter((i) => i.id !== delId);
           renderChecklist();
         });
       });
@@ -1424,7 +1471,7 @@
       parts.forEach((p) => {
         const classified = classifyPackingItem(p);
         packingItems.push({
-          id: Date.now() + Math.random(),
+          id: makeItemId(),
           text: p,
           rule: classified.rule,
           ruleClass: classified.ruleClass,
