@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>무안국제공항 AI 스마트 연계 모빌리티 · 통합 시연 플랫폼</title>
+  <title>무안국제공항 AI 스마트 모빌리티 & 여행 스케줄 에이전트</title>
   <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=v8yd4gsu3t&submodules=geocoder"></script>
   <style>
     :root {
@@ -38,30 +38,30 @@
     header {
       background: linear-gradient(135deg, #090d16 0%, #1e3a8a 100%);
       color: #fff;
-      padding: 20px 30px;
+      padding: 18px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
     }
 
-    header h1 { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
-    header p { margin: 4px 0 0; font-size: 0.92rem; color: #cbd5e1; }
+    header h1 { margin: 0; font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; color: #cbd5e1; }
 
     .scenario-bar {
       background: #1e293b;
-      padding: 12px 30px;
+      padding: 11px 28px;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 9px;
       border-bottom: 1px solid #334155;
     }
 
     .scenario-label {
       color: #93c5fd;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
       margin-right: 4px;
     }
@@ -70,9 +70,9 @@
       background: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -85,16 +85,16 @@
     }
 
     .container {
-      max-width: 1540px;
+      max-width: 1560px;
       margin: 20px auto;
-      padding: 0 22px 40px;
+      padding: 0 22px 44px;
       display: grid;
-      grid-template-columns: 560px 1fr;
+      grid-template-columns: 580px 1fr;
       gap: 22px;
       align-items: start;
     }
 
-    @media (max-width: 1140px) {
+    @media (max-width: 1160px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -102,13 +102,13 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px 22px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
       margin-bottom: 18px;
     }
 
     .panel-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
       margin: 0 0 14px;
       display: flex;
@@ -131,10 +131,40 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--muted);
+    }
+
+    /* 이동 수단 선택 (대중교통 vs 자차/택시) */
+    .vehicle-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .vehicle-btn {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vehicle-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     .target-selector {
@@ -145,11 +175,11 @@
     }
 
     .target-btn {
-      padding: 10px 8px;
+      padding: 9px 8px;
       border-radius: 10px;
       border: 2px solid var(--border);
       background: #f8fafc;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
       color: var(--ink);
@@ -172,7 +202,7 @@
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       background: #fff;
       color: var(--ink);
       font-weight: 600;
@@ -198,7 +228,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 0 12px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -206,13 +236,17 @@
 
     .flight-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: 1fr 1.2fr 0.9fr;
+      gap: 8px;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .flight-grid, .target-selector, .compare-grid { grid-template-columns: 1fr; }
     }
 
     .flight-alert {
@@ -221,7 +255,7 @@
       color: var(--warn-ink);
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 700;
       margin-bottom: 14px;
     }
@@ -244,34 +278,11 @@
       margin-top: 1px;
     }
 
-    .ai-recommend-banner {
-      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-      border: 1px solid #93c5fd;
-      border-radius: 12px;
-      padding: 13px 15px;
-      margin-bottom: 14px;
-    }
-
-    .ai-badge {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-right: 6px;
-    }
-
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 9px;
       margin-bottom: 14px;
-    }
-
-    @media (max-width: 580px) {
-      .compare-grid, .target-selector, .flight-grid { grid-template-columns: 1fr; }
     }
 
     .compare-card {
@@ -303,82 +314,49 @@
     .mode-flat { background: var(--flat); }
 
     .compare-time {
-      font-size: 1.18rem;
+      font-size: 1.16rem;
       font-weight: 900;
       color: var(--ink);
     }
 
     .compare-sub {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
       margin-top: 2px;
       font-weight: 600;
-    }
-
-    .chart-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .chart-row { margin-bottom: 9px; }
-    .chart-row:last-child { margin-bottom: 0; }
-
-    .chart-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.3s ease;
     }
 
     .detail-box {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 15px;
+      padding: 14px;
     }
 
     .metric-bars {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
     }
 
     .metric-item {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px;
+      padding: 8px;
       text-align: center;
     }
 
     .metric-item span {
       display: block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-weight: 600;
     }
 
     .metric-item strong {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       color: var(--ink);
     }
 
@@ -391,10 +369,10 @@
     .timeline li {
       position: relative;
       padding-left: 22px;
-      padding-bottom: 13px;
+      padding-bottom: 12px;
       border-left: 2px solid #cbd5e1;
       margin-left: 8px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
 
     .timeline li:last-child {
@@ -418,12 +396,12 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .transit-pill {
       display: inline-block;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 5px;
@@ -431,12 +409,12 @@
     }
 
     .pill-bus { background: #16a34a; }
+    .pill-car { background: #0284c7; }
     .pill-subway { background: #ea580c; }
-    .pill-train { background: #2563eb; }
     .pill-walk { background: #64748b; }
 
     .step-dur {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 800;
       color: #1e3a8a;
       background: #dbeafe;
@@ -445,23 +423,124 @@
     }
 
     .schedule-note {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: #0f766e;
       font-weight: 700;
     }
 
-    .data-disclaimer {
-      margin-top: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: #f1f5f9;
-      padding: 8px 10px;
+    /* AI 스케줄 에이전트 타임테이블 */
+    .agent-schedule-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .agent-slot {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+      align-items: start;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .slot-time {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 5px 6px;
       border-radius: 8px;
     }
 
+    .slot-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .slot-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 스마트 짐 체크리스트 */
+    .pack-quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pack-tag-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pack-tag-btn:hover { background: #e0e7ff; border-color: #a5b4fc; }
+
+    .checklist-box {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .check-left input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checked-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .rule-badge {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .rule-cabin { background: #fef3c7; color: #b45309; }
+    .rule-checked { background: #e0e7ff; color: #3730a3; }
+    .rule-ok { background: #dcfce7; color: #15803d; }
+
+    /* 지도 */
     #map {
       width: 100%;
-      height: 560px;
+      height: 540px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: #e2e8f0;
@@ -470,7 +549,7 @@
 
     .map-tip {
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
@@ -479,6 +558,7 @@
       font-weight: 600;
     }
 
+    /* 추천 맛집/카페/관광지 + 블로그 후기 */
     .spot-section-tabs {
       display: flex;
       gap: 8px;
@@ -504,7 +584,7 @@
 
     .spot-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
       gap: 11px;
     }
 
@@ -513,6 +593,9 @@
       border-radius: 12px;
       padding: 13px;
       background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .spot-cat {
@@ -529,29 +612,55 @@
     .cat-tour { background: #dcfce7; color: #15803d; }
 
     .spot-card h4 { margin: 0 0 5px; font-size: 0.96rem; font-weight: 800; }
-    .spot-card p { margin: 0 0 7px; font-size: 0.84rem; color: var(--muted); }
-    .spot-foot { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+    .spot-card p { margin: 0 0 8px; font-size: 0.83rem; color: var(--muted); }
+    .spot-foot { font-size: 0.79rem; font-weight: 700; color: var(--accent); margin-bottom: 9px; }
+
+    .blog-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #03c75a;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.81rem;
+      font-weight: 800;
+      transition: background 0.15s ease;
+    }
+
+    .blog-link-btn:hover { background: #029e47; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>무안국제공항 AI 스마트 연계 모빌리티</h1>
-      <p>장소·주소 자동 변환 · 출발/경유/도착 맞춤 경로 · 항공편 역산 알림 · 최단시간/최소도보/오르막적게 비교</p>
+      <h1>무안국제공항 AI 스마트 모빌리티 & 여행 스케줄 에이전트</h1>
+      <p>대중교통·자차 선택 · 비행기 시간 연동 자동 타임테이블 · 스마트 짐 체크리스트 · 맛집/쉼터/관광지 블로그 연계</p>
     </div>
   </header>
 
   <div class="scenario-bar">
     <span class="scenario-label">🎯 발표 시연 원클릭 시나리오:</span>
-    <button type="button" class="scenario-btn active" data-sc="sc1">① 광주대 → 무안공항 (국제선 14:30 · 캐리어)</button>
-    <button type="button" class="scenario-btn" data-sc="sc2">② 전북도청 → 무안공항 (고령자 동반 · 평지 우선)</button>
+    <button type="button" class="scenario-btn active" data-sc="sc1">① 광주대 → 무안공항 (대중교통 · 국제선 14:30)</button>
+    <button type="button" class="scenario-btn" data-sc="sc2">② 전북도청 → 무안공항 (자차 이동 · 무료주차 활용)</button>
     <button type="button" class="scenario-btn" data-sc="sc3">③ 무안공항 → 충장로·양림동 (입국 후 미식·관광)</button>
   </div>
 
   <main class="container">
+    <!-- 좌측 컨트롤 패널 -->
     <div>
+      <!-- 1단계: 이동수단 + 출발/경유/도착 + 항공편 -->
       <section class="panel">
-        <h2 class="panel-title"><span class="step-num">1</span>출발지 · 경유지 · 최종 목적지 & 항공편 설정</h2>
+        <h2 class="panel-title"><span class="step-num">1</span>이동 수단 · 경로 · 항공편 시간 설정</h2>
+
+        <label>이동 수단 선택</label>
+        <div class="vehicle-toggle" id="vehicleToggle">
+          <button type="button" class="vehicle-btn active" data-vehicle="transit">🚌 대중교통 (버스·철도)</button>
+          <button type="button" class="vehicle-btn" data-vehicle="car">🚗 자차·택시 (승용차)</button>
+        </div>
 
         <div class="target-selector" id="targetModeGroup">
           <button type="button" class="target-btn active" data-target="origin">① 출발지 지정</button>
@@ -561,22 +670,30 @@
 
         <label for="locationInput" id="activeTargetLabel">현재 입력/지도 클릭 대상: ① 출발지</label>
         <div class="search-row">
-          <input type="text" id="locationInput" placeholder="예: 무안국제공항, 전라북도청, 광주대학교, 전주시외버스터미널" />
+          <input type="text" id="locationInput" placeholder="예: 무안국제공항, 전라북도청, 광주대학교, 도로명 주소" />
           <button type="button" class="btn-primary" id="applySearchBtn">적용</button>
           <button type="button" class="btn-secondary" id="clearWaypointBtn">경유지 비우기</button>
         </div>
 
         <div class="flight-grid">
           <div>
-            <label for="flightTimeInput">✈️ 항공편 출발/도착 시각</label>
+            <label for="flightTimeInput">✈️ 항공편 시각</label>
             <input type="time" id="flightTimeInput" value="14:30" />
           </div>
           <div>
-            <label for="flightTypeSelect">노선 구분 (수속 마감 역산)</label>
+            <label for="flightTypeSelect">노선 구분</label>
             <select id="flightTypeSelect">
-              <option value="intl" selected>국제선 (출발 2시간 전 공항 도착)</option>
-              <option value="dom">국내선 (출발 1시간 전 공항 도착)</option>
-              <option value="arrival">공항 입국 후 이동 (도착 기준)</option>
+              <option value="intl" selected>국제선 (2시간 전 도착)</option>
+              <option value="dom">국내선 (1시간 전 도착)</option>
+              <option value="arrival">공항 입국 후 이동</option>
+            </select>
+          </div>
+          <div>
+            <label for="stopDurationSelect">경유지 체류</label>
+            <select id="stopDurationSelect">
+              <option value="0">환승만 (0분)</option>
+              <option value="30" selected>식사·휴식 (30분)</option>
+              <option value="60">관광·카페 (60분)</option>
             </select>
           </div>
         </div>
@@ -585,39 +702,57 @@
 
         <div class="summary-box" id="routeSummaryBox"></div>
 
-        <div class="ai-recommend-banner" id="aiSummaryBanner"></div>
-
-        <label>이동 기준별 항목 비교 (카드를 눌러 상세 이동 안내 확인)</label>
+        <label id="compareSectionLabel">이동 기준별 항목 비교</label>
         <div class="compare-grid" id="compareGrid"></div>
-
-        <div class="chart-box" id="compareChartBox"></div>
 
         <div class="detail-box" id="routeDetailBox"></div>
       </section>
 
+      <!-- 2단계: 비행기 시간 맞춤 AI 스케줄 에이전트 -->
       <section class="panel">
-        <h2 class="panel-title"><span class="step-num">2</span>경유지 · 도착지 맞춤 맛집 · 쉼터 · 관광지</h2>
-        <div class="spot-section-tabs" id="spotTabs">
-          <button type="button" class="tab-btn active" data-spot="destination">📍 최종 목적지 주변 추천</button>
-          <button type="button" class="tab-btn" data-spot="waypoint">🚩 경유지·환승거점 주변 추천</button>
+        <h2 class="panel-title"><span class="step-num">2</span>AI 스케줄 에이전트 · 비행기 시간 맞춤 타임테이블</h2>
+        <div class="agent-schedule-list" id="agentScheduleList"></div>
+      </section>
+
+      <!-- 3단계: 스마트 짐 체크리스트 생성기 -->
+      <section class="panel">
+        <h2 class="panel-title"><span class="step-num">3</span>AI 수하물·짐 체크리스트 에이전트</h2>
+        <label for="packInput">챙겨야 할 짐이나 여행 조건을 입력하세요 (쉼표로 구분)</label>
+        <div class="search-row">
+          <input type="text" id="packInput" placeholder="예: 여권, 보조배터리, 스킨로션 150ml, 상비약, 겨울외투" />
+          <button type="button" class="btn-primary" id="addPackBtn">체크리스트 생성</button>
         </div>
-        <div id="spotListGrid" class="spot-grid"></div>
+        <div class="pack-quick-tags">
+          <button type="button" class="pack-tag-btn" data-pack="여권·신분증, 항공권(E-티켓), 보조배터리, 충전기">+ 필수 기본세트</button>
+          <button type="button" class="pack-tag-btn" data-pack="스킨로션 150ml, 샴푸, 향수, 치약">+ 액체·화장품</button>
+          <button type="button" class="pack-tag-btn" data-pack="상비약(감기약·소화제), 무선고데기, 우산">+ 의약품·전자기기</button>
+        </div>
+        <div class="checklist-box" id="checklistBox"></div>
       </section>
     </div>
 
+    <!-- 우측 지도 및 로컬 추천/블로그 패널 -->
     <div>
       <section class="panel" style="padding: 16px;">
         <div id="map"></div>
         <div class="map-tip">
-          <span>💡 ①/②/③ 탭 선택 후 <strong>지도를 직접 클릭</strong>하면 주소가 자동으로 변환되며 경로가 갱신됩니다.</span>
+          <span>💡 ①/②/③ 탭 선택 후 <strong>지도를 직접 클릭</strong>하면 주소가 변환되며 경로와 스케줄이 자동 갱신됩니다.</span>
           <span id="coordInfo"></span>
         </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="step-num">4</span>경유지 · 도착지 맞춤 맛집 · 쉼터 · 관광지 & 블로그 후기</h2>
+        <div class="spot-section-tabs" id="spotTabs">
+          <button type="button" class="tab-btn active" data-spot="destination">📍 최종 목적지 주변 추천</button>
+          <button type="button" class="tab-btn" data-spot="waypoint">🚩 경유지·거점 주변 추천</button>
+        </div>
+        <div id="spotListGrid" class="spot-grid"></div>
       </section>
     </div>
   </main>
 
   <script>
-    // 주요 기관·터미널·공항 장소명 → 실제 도로명주소 및 좌표 사전
     const KNOWN_PLACES = [
       {
         keywords: ["무안국제공항", "무안공항", "공항"],
@@ -684,7 +819,6 @@
       }
     ];
 
-    // 실제 환승 거점 및 이동수단 유형 정보 (임의 노선 번호 배제)
     const TRANSIT_HUBS = [
       {
         name: "광주송정역 환승거점",
@@ -725,78 +859,85 @@
         fastMode: "전주 시내버스 환승 후 호남권 시외버스 축",
         flatMode: "전주 도심 평지 버스 및 터미널 무장애 동선",
         infoTip: "실제 시외버스 배차는 전주시외버스공용터미널 시간표 확인 필요"
-      },
-      {
-        name: "군산시외버스터미널",
-        lat: 35.9665,
-        lng: 126.7166,
-        fastMode: "군산 시내버스 및 시외/광역버스 축",
-        flatMode: "군산 평지 구간 버스 이동",
-        infoTip: "실제 운행 시각은 전북버스정보시스템 및 시외버스 안내 확인 필요"
       }
     ];
 
     const LOCAL_SPOTS_DB = {
       muan_airport: [
-        { cat: "food", catName: "식당·맛집", title: "무안 낙지·짚불구이 전문 식당가", desc: "무안 지역 대표 향토 음식인 세발낙지 요리와 짚불구이를 즐길 수 있는 식당권", foot: "공항 차량 약 15분 내외 · 식사 시간 여유 확보 권장" },
-        { cat: "cafe", catName: "카페·쉼터", title: "무안국제공항 여객터미널 휴게·대기 공간", desc: "여객터미널 내 좌석·카페·편의시설을 이용해 출발 전 휴식 가능", foot: "여객터미널 내부 · 도보 이동" },
-        { cat: "tour", catName: "관광지", title: "무안 황토갯벌랜드 & 도리포 해안", desc: "서해안 갯벌 생태 탐방과 해안 산책로를 연계한 체류형 방문지", foot: "공항 차량 약 25분 내외" }
+        { cat: "food", catName: "식당·맛집", title: "무안 갯벌 세발낙지 & 짚불구이", blogQuery: "무안국제공항 맛집 낙지 짚불구이", desc: "무안 대표 향토 음식인 세발낙지 연포탕과 몽탄 짚불구이를 즐길 수 있는 식당권", foot: "공항 차량 약 15분 · 탑승 전후 식사 추천" },
+        { cat: "cafe", catName: "카페·쉼터", title: "무안국제공항 여객터미널 휴게 라운지", blogQuery: "무안국제공항 카페 라운지 편의시설", desc: "터미널 내 대기 좌석과 카페, 편의시설을 이용해 출발 전 여유롭게 휴식 가능", foot: "여객터미널 내부 · 도보 1분" },
+        { cat: "tour", catName: "관광지", title: "무안 황토갯벌랜드 & 도리포 해넘이", blogQuery: "무안 황토갯벌랜드 도리포 가볼만한곳", desc: "서해안 갯벌 생태 체험과 해안 산책로를 함께 즐길 수 있는 대표 힐링 명소", foot: "공항 차량 약 25분 · 체류 2시간 추천" }
       ],
       jeonbuk_jeonju: [
-        { cat: "food", catName: "식당·맛집", title: "전주 효자동·서부신시가지 & 한옥마을 미식권", desc: "전주 비빔밥·콩나물국밥 등 지역 대표 한식 식당가 분포", foot: "전북도청·터미널 인근 차량/버스 이동" },
-        { cat: "cafe", catName: "카페·쉼터", title: "전주 도심 카페·문화 휴게 공간", desc: "이동 중간 휴식과 대기하기 좋은 도심 카페 및 공원 쉼터", foot: "도심 권역 연계" },
-        { cat: "tour", catName: "관광지", title: "전주 한옥마을 & 전라감영", desc: "전통 건축과 역사 공간을 도보 중심으로 둘러볼 수 있는 대표 명소", foot: "전북도청 차량 약 15~20분" }
+        { cat: "food", catName: "식당·맛집", title: "전주 효자동·서부신시가지 비빔밥·국밥", blogQuery: "전라북도청 맛집 전주 비빔밥 콩나물국밥", desc: "전북도청 및 시외버스터미널 인근에서 출발 전 든든하게 식사하기 좋은 미식권", foot: "도청·터미널 인근 이동" },
+        { cat: "cafe", catName: "카페·쉼터", title: "전주 도심 대형 베이커리 카페 & 공원 쉼터", blogQuery: "전주 효자동 대형카페 쉼터", desc: "넓은 주차장과 좌석을 갖추어 장거리 이동 전후 쉬어가기 좋은 휴식 공간", foot: "도심 권역 연계" },
+        { cat: "tour", catName: "관광지", title: "전주 한옥마을 & 전라감영", blogQuery: "전주 한옥마을 전라감영 코스", desc: "전통 한옥과 역사 골목을 걸으며 둘러볼 수 있는 전북 대표 문화 관광지", foot: "전북도청 차량 약 15~20분" }
+      ],
+      gwangju_songjeong: [
+        { cat: "food", catName: "식당·맛집", title: "1913 송정역시장 떡갈비·국밥 거리", blogQuery: "1913 송정역시장 맛집 떡갈비", desc: "환승 대기 시간(30분 내외) 동안 식사와 간식을 해결하기 좋은 역세권 시장", foot: "광주송정역 건너편 도보 2분" },
+        { cat: "cafe", catName: "카페·쉼터", title: "광주송정역 맞이방 & 역전 로스터리 카페", blogQuery: "광주송정역 카페 대합실", desc: "물품보관함과 엘리베이터가 인접해 캐리어 보관 및 휴식에 편리한 거점", foot: "환승 승강장 도보 1분" },
+        { cat: "tour", catName: "관광지", title: "황룡강 친수공원 산책로", blogQuery: "광주 황룡강 친수공원 산책", desc: "평지 강변 데크를 따라 가볍게 산책하기 좋은 도심 휴식 공원", foot: "송정역 차량 7분" }
       ],
       gwangju_area: [
-        { cat: "food", catName: "식당·맛집", title: "광주 충장로·양림동·송정역 주변 식당가", desc: "광주 지역 특색 음식과 한식·분식·카페가 모인 도심 먹거리 권역", foot: "도심·역세권 도보/버스 이동" },
-        { cat: "cafe", catName: "카페·쉼터", title: "광주 푸른길·문화전당 주변 카페 & 쉼터", desc: "평지 보행로와 실내 휴식 공간을 갖춘 도심 휴식 거점", foot: "평지 이동 중심" },
-        { cat: "tour", catName: "관광지", title: "양림동 역사문화마을 & 국립아시아문화전당", desc: "골목 산책과 전시·문화 체험을 함께 즐길 수 있는 광주 대표 관광지", foot: "도심 연계 · 추천 체류 2~3시간" }
+        { cat: "food", catName: "식당·맛집", title: "충장로·대인시장 상추튀김 & 한식당", blogQuery: "광주 충장로 대인시장 맛집 상추튀김", desc: "광주 대표 향토 음식인 상추튀김과 로컬 식당이 모인 도심 미식 거리", foot: "금남로4가역 도보 4분" },
+        { cat: "cafe", catName: "카페·쉼터", title: "동명동 카페거리 & 아시아문화전당 쉼터", blogQuery: "광주 동명동 카페거리 국립아시아문화전당", desc: "개성 있는 카페와 넓은 실내 휴게 공간을 갖춘 도심 문화 휴식처", foot: "문화전당역 도보 3분" },
+        { cat: "tour", catName: "관광지", title: "양림동 역사문화마을 & 국립아시아문화전당", blogQuery: "광주 양림동 역사문화마을 코스", desc: "근대 문화유산 골목 산책과 전시 관람을 한 번에 즐길 수 있는 대표 코스", foot: "도심 연계 · 체류 2~3시간 추천" }
       ],
       default_area: [
-        { cat: "food", catName: "식당·맛집", title: "거점 역·터미널 주변 로컬 식당가", desc: "이동 전후 빠르게 식사할 수 있는 인근 식당·식당가", foot: "거점 도보/단거리 이동" },
-        { cat: "cafe", catName: "카페·쉼터", title: "역·터미널 대합실 및 인근 카페 쉼터", desc: "환승 대기 중 휴식하기 좋은 실내 휴게 공간", foot: "승차 지점 인근" },
-        { cat: "tour", catName: "관광지", title: "인근 시·군 대표 산책·문화 명소", desc: "체류 시간에 맞춰 연계 가능한 주변 명소", foot: "인근 이동" }
+        { cat: "food", catName: "식당·맛집", title: "거점 역·터미널 주변 로컬 식당가", blogQuery: "전남 광주 터미널 맛집", desc: "이동 전후 빠르게 식사할 수 있는 인근 식당가", foot: "거점 도보/단거리 이동" },
+        { cat: "cafe", catName: "카페·쉼터", title: "역·터미널 대합실 및 주변 카페 쉼터", blogQuery: "광주 전남 휴게소 카페 추천", desc: "환승·주행 중간 피로를 풀 수 있는 휴게 공간", foot: "경로 인접" },
+        { cat: "tour", catName: "관광지", title: "인근 시·군 대표 산책·문화 명소", blogQuery: "전남 가볼만한곳 드라이브 코스", desc: "여유 시간에 맞춰 들르기 좋은 주변 관광지", foot: "인근 이동" }
       ]
     };
 
     const SCENARIOS = {
       sc1: {
+        vehicle: "transit",
         origin: { ...KNOWN_PLACES[2] },
         waypoint: { ...KNOWN_PLACES[3] },
         destination: { ...KNOWN_PLACES[0] },
         flightTime: "14:30",
         flightType: "intl",
-        compareMode: "walk",
-        aiNote: "짐·캐리어 이동 시 도보 거리를 줄인 <strong>‘최소 도보’</strong> 기준을 우선 비교합니다."
+        stopDuration: "30",
+        compareMode: "walk"
       },
       sc2: {
+        vehicle: "car",
         origin: { ...KNOWN_PLACES[1] },
-        waypoint: { ...KNOWN_PLACES[7] },
+        waypoint: null,
         destination: { ...KNOWN_PLACES[0] },
         flightTime: "16:00",
         flightType: "intl",
-        compareMode: "flat",
-        aiNote: "고령자·가족 동반 시 계단·경사 부담을 낮춘 <strong>‘오르막 적게’</strong> 기준을 우선 비교합니다."
+        stopDuration: "0",
+        compareMode: "fast"
       },
       sc3: {
+        vehicle: "transit",
         origin: { ...KNOWN_PLACES[0] },
         waypoint: { ...KNOWN_PLACES[3] },
         destination: { ...KNOWN_PLACES[5] },
         flightTime: "11:20",
         flightType: "arrival",
-        compareMode: "fast",
-        aiNote: "공항 도착 후 도심 연계 시간을 줄이는 <strong>‘최단 시간’</strong> 기준을 우선 비교합니다."
+        stopDuration: "30",
+        compareMode: "fast"
       }
     };
 
+    let vehicleType = "transit"; // transit | car
     let activeTargetMode = "origin";
-    let selectedCompareMode = "walk";
+    let selectedCompareMode = "walk"; // fast | walk | flat
     let activeSpotTab = "destination";
 
     let originPoint = { ...SCENARIOS.sc1.origin };
     let waypointPoint = { ...SCENARIOS.sc1.waypoint };
     let destinationPoint = { ...SCENARIOS.sc1.destination };
-    let currentAiNote = SCENARIOS.sc1.aiNote;
+
+    let packingItems = [
+      { id: 1, text: "여권 및 항공권(E-티켓)", rule: "기내 휴대 필수", ruleClass: "rule-cabin", checked: true },
+      { id: 2, text: "보조배터리 (용량 표기 확인)", rule: "기내 반입 필수 · 위탁 금지", ruleClass: "rule-cabin", checked: false },
+      { id: 3, text: "스킨·로션·액체류 (100ml 초과 시)", rule: "위탁 수하물 권장", ruleClass: "rule-checked", checked: false },
+      { id: 4, text: "개인 상비약 및 충전 케이블", rule: "반입 가능", ruleClass: "rule-ok", checked: false }
+    ];
 
     let currentOptions = {};
     let map = null;
@@ -830,6 +971,7 @@
     }
 
     function recommendIntermediateHub(from, to) {
+      if (vehicleType === "car") return null; // 자차는 경유지 없으면 직접 주행
       const directKm = calcDistanceKm(from.lat, from.lng, to.lat, to.lng);
       if (directKm < 12) return null;
 
@@ -881,7 +1023,64 @@
 
     function buildSegmentDetail(from, to, customStopName) {
       const distKm = calcDistanceKm(from.lat, from.lng, to.lat, to.lng);
-      const roadKm = Math.max(1.5, distKm * 1.28);
+      const roadKm = Math.max(1.5, distKm * 1.26);
+      const isAirportDest = to.name.includes("무안") || to.name.includes("공항");
+
+      // 1) 자차·택시 모드
+      if (vehicleType === "car") {
+        const hwyMin = Math.max(8, Math.round((roadKm / 78) * 60 + 5));
+        const freeMin = Math.max(10, Math.round((roadKm / 62) * 60 + 7));
+        const easyMin = Math.max(9, Math.round((roadKm / 68) * 60 + 6));
+
+        const tollFast = roadKm > 20 ? Math.round((roadKm * 55) / 100) * 100 : 0;
+        const fuelFast = Math.round((roadKm * 135) / 100) * 100;
+        const fuelFree = Math.round((roadKm * 125) / 100) * 100;
+
+        const parkingNote = isAirportDest
+          ? "무안국제공항 주차장 무료 운영(약 2,100면) · 주차 후 터미널 도보 3분"
+          : "목적지 인근 공영·부설 주차장 이용";
+
+        return {
+          fast: {
+            label: "최단 시간(고속도로)",
+            badgeClass: "mode-fast",
+            minutes: hwyMin,
+            walkMinutes: 3,
+            fareWon: tollFast + fuelFast,
+            subMetric: `통행료 약 ${tollFast.toLocaleString()}원`,
+            steps: [
+              { type: "car", tag: "고속도로 우선", dur: `${Math.max(5, hwyMin - 3)}분`, schedule: `예상 유류비 약 ${fuelFast.toLocaleString()}원 · 통행료 약 ${tollFast.toLocaleString()}원`, text: `${from.name} 출발 → 무안광주고속도로·서해안고속도로 축 주행 → ${to.name} (약 ${roadKm.toFixed(1)}km)` },
+              { type: "walk", tag: "주차 후 이동", dur: "3분", schedule: parkingNote, text: `${to.name} 주차장 하차 후 여객터미널/출입구 진입` }
+            ]
+          },
+          walk: {
+            label: "통행료 절약(국도)",
+            badgeClass: "mode-walk",
+            minutes: freeMin,
+            walkMinutes: 3,
+            fareWon: fuelFree,
+            subMetric: "통행료 0원 (무료도로)",
+            steps: [
+              { type: "car", tag: "무료도로 우선", dur: `${Math.max(7, freeMin - 3)}분`, schedule: `통행료 0원 · 예상 유류비 약 ${fuelFree.toLocaleString()}원`, text: `${from.name} 출발 → 일반국도·지방도 중심 이동 → ${to.name} (약 ${(roadKm * 1.06).toFixed(1)}km)` },
+              { type: "walk", tag: "주차 후 이동", dur: "3분", schedule: parkingNote, text: `${to.name} 주차 구역 하차 및 진입` }
+            ]
+          },
+          flat: {
+            label: "편한 길(넓은 도로)",
+            badgeClass: "mode-flat",
+            minutes: easyMin,
+            walkMinutes: 3,
+            fareWon: tollFast + fuelFast,
+            subMetric: "초보운전·직진 위주",
+            steps: [
+              { type: "car", tag: "간선·넓은 도로", dur: `${Math.max(6, easyMin - 3)}분`, schedule: parkingNote, text: `${from.name} 출발 → 왕복 4차선 이상 주요 간선도로 위주 안전 주행 → ${to.name}` },
+              { type: "walk", tag: "터미널 진입", dur: "3분", schedule: "", text: `${to.name} 여객청사 인접 주차 구역 하차` }
+            ]
+          }
+        };
+      }
+
+      // 2) 대중교통 모드
       const nearFrom = findNearestHub(from);
       const isIntercity = roadKm > 18;
 
@@ -908,8 +1107,7 @@
           minutes: fastRideMin + fastWalk,
           walkMinutes: fastWalk,
           fareWon: fareFast,
-          slopeScore: 55,
-          slope: "보통",
+          subMetric: "보통 경사",
           steps: [
             { type: "walk", tag: "도보 이동", dur: `${Math.ceil(fastWalk * 0.6)}분`, schedule: "", text: `${from.name} 출발 → 인근 승차 지점(${nearFrom.name} 축) 이동` },
             {
@@ -928,10 +1126,9 @@
           minutes: walkRideMin + walkWalk,
           walkMinutes: walkWalk,
           fareWon: fareWalk,
-          slopeScore: 30,
-          slope: "낮음",
+          subMetric: "낮음 경사",
           steps: [
-            { type: "walk", tag: "최단 도보", dur: `${Math.max(1, Math.ceil(walkWalk * 0.5))}분`, schedule: "", text: `${from.name} 인접 정류장·승강장 이동 (도보 거리 최소화)` },
+            { type: "walk", tag: "최단 도보", dur: `${Math.max(1, Math.ceil(walkWalk * 0.5))}분`, schedule: "", text: `${from.name} 인접 정류장·승강장 이동 (보행 거리 최소화)` },
             {
               type: "bus",
               tag: "근접 정류장 연계",
@@ -939,7 +1136,7 @@
               schedule: nearFrom.infoTip,
               text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.fastMode})`
             },
-            { type: "walk", tag: "출입구 도보", dur: `${Math.max(1, Math.floor(walkWalk * 0.5))}분`, schedule: "", text: `${to.name} 주출입구·승차구역 최인접 지점 하차` }
+            { type: "walk", tag: "출입구 도보", dur: `${Math.max(1, Math.floor(walkWalk * 0.5))}분`, schedule: "", text: `${to.name} 주출입구 최인접 지점 하차` }
           ]
         },
         flat: {
@@ -948,10 +1145,9 @@
           minutes: flatRideMin + flatWalk,
           walkMinutes: flatWalk,
           fareWon: fareFlat,
-          slopeScore: 12,
-          slope: "최소 (평지·엘리베이터 우선)",
+          subMetric: "최소 경사(평지)",
           steps: [
-            { type: "walk", tag: "평지 도보", dur: `${Math.max(1, Math.ceil(flatWalk * 0.5))}분`, schedule: "", text: `${from.name} → 경사·계단 부담이 적은 평지 보도 및 엘리베이터 이동` },
+            { type: "walk", tag: "평지 도보", dur: `${Math.max(1, Math.ceil(flatWalk * 0.5))}분`, schedule: "", text: `${from.name} → 계단·경사를 피한 평지 보도 및 엘리베이터 이동` },
             {
               type: "subway",
               tag: "평지·무장애 연계",
@@ -959,7 +1155,7 @@
               schedule: nearFrom.infoTip,
               text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.flatMode})`
             },
-            { type: "walk", tag: "무장애 진입", dur: `${Math.max(1, Math.floor(flatWalk * 0.5))}분`, schedule: "", text: `${to.name} 1층·무장애 동선으로 진입` }
+            { type: "walk", tag: "무장애 진입", dur: `${Math.max(1, Math.floor(flatWalk * 0.5))}분`, schedule: "", text: `${to.name} 1층·무장애 동선 진입` }
           ]
         }
       };
@@ -972,8 +1168,7 @@
         minutes: segA.minutes + segB.minutes,
         walkMinutes: segA.walkMinutes + segB.walkMinutes,
         fareWon: segA.fareWon + segB.fareWon,
-        slopeScore: Math.round((segA.slopeScore + segB.slopeScore) / 2),
-        slope: segA.slope,
+        subMetric: segA.subMetric,
         steps: [...segA.steps, ...segB.steps]
       };
     }
@@ -991,21 +1186,25 @@
         const flatM = combineSegments(s1.flat, s2.flat);
 
         return {
-          fast: { ...fastM, totalTime: `${fastM.minutes}분`, walkMin: `${fastM.walkMinutes}분`, fare: `${fastM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 경유" : "거점 연계" },
-          walk: { ...walkM, totalTime: `${walkM.minutes}분`, walkMin: `${walkM.walkMinutes}분`, fare: `${walkM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 경유" : "거점 연계" },
-          flat: { ...flatM, totalTime: `${flatM.minutes}분`, walkMin: `${flatM.walkMinutes}분`, fare: `${flatM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 경유" : "거점 연계" },
+          fast: { ...fastM, totalTime: `${fastM.minutes}분`, walkMin: `${fastM.walkMinutes}분`, fare: `${fastM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 포함" : "거점 연계" },
+          walk: { ...walkM, totalTime: `${walkM.minutes}분`, walkMin: `${walkM.walkMinutes}분`, fare: `${walkM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 포함" : "거점 연계" },
+          flat: { ...flatM, totalTime: `${flatM.minutes}분`, walkMin: `${flatM.walkMinutes}분`, fare: `${flatM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 포함" : "거점 연계" },
           routePoints: [originPoint, effectiveWaypoint, destinationPoint],
-          isCustomWaypoint: Boolean(waypointPoint)
+          isCustomWaypoint: Boolean(waypointPoint),
+          leg1Minutes: s1[selectedCompareMode].minutes,
+          leg2Minutes: s2[selectedCompareMode].minutes
         };
       }
 
       const direct = buildSegmentDetail(originPoint, destinationPoint, null);
       return {
-        fast: { ...direct.fast, totalTime: `${direct.fast.minutes}분`, walkMin: `${direct.fast.walkMinutes}분`, fare: `${direct.fast.fareWon.toLocaleString()}원`, transfers: "단일 구간" },
-        walk: { ...direct.walk, totalTime: `${direct.walk.minutes}분`, walkMin: `${direct.walk.walkMinutes}분`, fare: `${direct.walk.fareWon.toLocaleString()}원`, transfers: "단일 구간" },
-        flat: { ...direct.flat, totalTime: `${direct.flat.minutes}분`, walkMin: `${direct.flat.walkMinutes}분`, fare: `${direct.flat.fareWon.toLocaleString()}원`, transfers: "단일 구간" },
+        fast: { ...direct.fast, totalTime: `${direct.fast.minutes}분`, walkMin: `${direct.fast.walkMinutes}분`, fare: `${direct.fast.fareWon.toLocaleString()}원`, transfers: vehicleType === "car" ? "직접 주행" : "단일 구간" },
+        walk: { ...direct.walk, totalTime: `${direct.walk.minutes}분`, walkMin: `${direct.walk.walkMinutes}분`, fare: `${direct.walk.fareWon.toLocaleString()}원`, transfers: vehicleType === "car" ? "직접 주행" : "단일 구간" },
+        flat: { ...direct.flat, totalTime: `${direct.flat.minutes}분`, walkMin: `${direct.flat.walkMinutes}분`, fare: `${direct.flat.fareWon.toLocaleString()}원`, transfers: vehicleType === "car" ? "직접 주행" : "단일 구간" },
         routePoints: [originPoint, destinationPoint],
-        isCustomWaypoint: false
+        isCustomWaypoint: false,
+        leg1Minutes: direct[selectedCompareMode].minutes,
+        leg2Minutes: 0
       };
     }
 
@@ -1016,28 +1215,162 @@
       return `${hh}:${mm}`;
     }
 
-    function renderFlightAlert() {
+    function renderFlightAlertAndSchedule() {
       const timeVal = document.getElementById("flightTimeInput").value || "14:30";
       const typeVal = document.getElementById("flightTypeSelect").value;
+      const stopMin = parseInt(document.getElementById("stopDurationSelect").value, 10) || 0;
       const opt = currentOptions[selectedCompareMode];
       if (!opt) return;
 
       const [hh, mm] = timeVal.split(":").map((n) => parseInt(n, 10) || 0);
       const flightTotalMin = hh * 60 + mm;
+      const hasMidPoint = currentOptions.routePoints && currentOptions.routePoints.length === 3;
+      const midPoint = hasMidPoint ? currentOptions.routePoints[1] : null;
+      const actualStopMin = hasMidPoint ? stopMin : 0;
+
+      const scheduleSlots = [];
 
       if (typeVal === "arrival") {
-        const arriveDestMin = flightTotalMin + 25 + opt.minutes;
+        // 입국 후 이동 타임테이블
+        const exitAirportMin = flightTotalMin + 25;
         document.getElementById("flightAlertBox").innerHTML =
-          `🛬 <strong>입국 후 일정 계산:</strong> ${timeVal} 공항 도착 → 수하물·입국수속(약 25분) 후 출발 시, <strong>${destinationPoint.name}</strong> 예상 도착 시각은 <strong>${formatMinutesToHHMM(arriveDestMin)}</strong>입니다.`;
-        return;
+          `🛬 <strong>입국 후 일정 안내:</strong> ${timeVal} 공항 도착 → 입국·수하물 수취(약 25분) 후 ${vehicleType === "car" ? "차량" : "대중교통"} 출발 시, <strong>${destinationPoint.name}</strong> 예상 도착은 <strong>${formatMinutesToHHMM(exitAirportMin + opt.minutes + actualStopMin)}</strong>입니다.`;
+
+        scheduleSlots.push({
+          time: timeVal,
+          title: `✈️ ${originPoint.name} 항공편 도착`,
+          desc: "항공기 착륙 및 하기 진행"
+        });
+        scheduleSlots.push({
+          time: formatMinutesToHHMM(exitAirportMin),
+          title: `${vehicleType === "car" ? "🚗 공항 무료주차장 출차" : "🚌 공항 연계 교통편 탑승"}`,
+          desc: `입국 수속 및 수하물 수취 완료 후 ${midPoint ? midPoint.name : destinationPoint.name} 방면 출발`
+        });
+
+        if (midPoint) {
+          const arrMid = exitAirportMin + (currentOptions.leg1Minutes || Math.round(opt.minutes * 0.5));
+          scheduleSlots.push({
+            time: formatMinutesToHHMM(arrMid),
+            title: `🚩 ${midPoint.name} 도착${actualStopMin > 0 ? ` (체류 ${actualStopMin}분)` : ""}`,
+            desc: actualStopMin > 0 ? "주변 맛집 식사·카페 휴식 후 최종 목적지로 출발" : "환승 후 최종 목적지로 이동"
+          });
+        }
+
+        scheduleSlots.push({
+          time: formatMinutesToHHMM(exitAirportMin + opt.minutes + actualStopMin),
+          title: `📍 ${destinationPoint.name} 최종 도착`,
+          desc: "목적지 도착 및 현지 관광·일정 시작"
+        });
+      } else {
+        // 출국/탑승 역산 타임테이블
+        const bufferMin = typeVal === "intl" ? 120 : 60;
+        const airportTargetMin = flightTotalMin - bufferMin;
+        const departOriginMin = airportTargetMin - opt.minutes - actualStopMin;
+
+        document.getElementById("flightAlertBox").innerHTML =
+          `⏰ <strong>AI 출발 역산 알림 (${opt.label}):</strong> ${timeVal} 항공편 수속 마감(<strong>${formatMinutesToHHMM(airportTargetMin)}</strong>)까지 도착하려면, 늦어도 <strong>${formatMinutesToHHMM(departOriginMin)}</strong>에 <strong>${originPoint.name}</strong>에서 출발해야 합니다.`;
+
+        scheduleSlots.push({
+          time: formatMinutesToHHMM(departOriginMin),
+          title: `${vehicleType === "car" ? "🚗" : "🚌"} ${originPoint.name} 출발`,
+          desc: `${opt.label} 기준 이동 시작 (총 소요 ${opt.minutes}분${actualStopMin > 0 ? ` + 경유 체류 ${actualStopMin}분` : ""})`
+        });
+
+        if (midPoint) {
+          const arrMid = departOriginMin + (currentOptions.leg1Minutes || Math.round(opt.minutes * 0.5));
+          scheduleSlots.push({
+            time: formatMinutesToHHMM(arrMid),
+            title: `🚩 ${midPoint.name} 도착${actualStopMin > 0 ? ` · 식사/휴식 ${actualStopMin}분` : " · 환승"}`,
+            desc: actualStopMin > 0
+              ? `${formatMinutesToHHMM(arrMid + actualStopMin)}까지 식사·휴식 후 공항으로 출발`
+              : "공항 방면 연계 교통편으로 환승"
+          });
+        }
+
+        scheduleSlots.push({
+          time: formatMinutesToHHMM(airportTargetMin),
+          title: `🏢 ${destinationPoint.name} 도착 & 수하물 위탁`,
+          desc: `${typeVal === "intl" ? "국제선 출발 2시간 전" : "국내선 출발 1시간 전"} 도착 · 체크인 및 보안검색 진행`
+        });
+
+        scheduleSlots.push({
+          time: timeVal,
+          title: `✈️ 항공편 탑승 및 출발`,
+          desc: "탑승구 마감 전 여유 있게 탑승 완료"
+        });
       }
 
-      const bufferMin = typeVal === "intl" ? 120 : 60;
-      const airportTargetMin = flightTotalMin - bufferMin;
-      const recommendedDepartMin = airportTargetMin - opt.minutes;
+      document.getElementById("agentScheduleList").innerHTML = scheduleSlots
+        .map(
+          (slot) => `
+          <div class="agent-slot">
+            <div class="slot-time">${slot.time}</div>
+            <div>
+              <div class="slot-title">${slot.title}</div>
+              <div class="slot-desc">${slot.desc}</div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
 
-      document.getElementById("flightAlertBox").innerHTML =
-        `⏰ <strong>AI 출발 역산 알림 (${opt.label} 기준):</strong> ${timeVal} 항공편 탑승을 위해 공항 도착 목표 시각(<strong>${formatMinutesToHHMM(airportTargetMin)}</strong>)까지 맞추려면, 늦어도 <strong>${formatMinutesToHHMM(recommendedDepartMin)}</strong>에 <strong>${originPoint.name}</strong>에서 출발하는 것이 좋습니다.`;
+    // 스마트 짐 체크리스트 보안 규정 자동 판별
+    function classifyPackingItem(rawText) {
+      const t = rawText.trim();
+      if (t.includes("배터리") || t.includes("전자담배") || t.includes("라이터") || t.includes("여권") || t.includes("신분증") || t.includes("노트북")) {
+        return { rule: "기내 반입 필수 · 위탁 금지", ruleClass: "rule-cabin" };
+      }
+      if (t.includes("액체") || t.includes("스킨") || t.includes("로션") || t.includes("샴푸") || t.includes("향수") || t.includes("치약") || t.includes("화장품") || t.includes("칼") || t.includes("가위")) {
+        return { rule: "100ml 초과 시 위탁 수하물", ruleClass: "rule-checked" };
+      }
+      return { rule: "기내·위탁 모두 가능", ruleClass: "rule-ok" };
+    }
+
+    function renderChecklist() {
+      const box = document.getElementById("checklistBox");
+      box.innerHTML = packingItems
+        .map(
+          (item) => `
+          <div class="check-item">
+            <label class="check-left">
+              <input type="checkbox" data-id="${item.id}" ${item.checked ? "checked" : ""} />
+              <span class="${item.checked ? "checked-text" : ""}">${item.text}</span>
+            </label>
+            <span class="rule-badge ${item.ruleClass}">${item.rule}</span>
+          </div>
+        `
+        )
+        .join("");
+
+      box.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const id = parseInt(cb.dataset.id, 10);
+          const target = packingItems.find((i) => i.id === id);
+          if (target) target.checked = cb.checked;
+          renderChecklist();
+        });
+      });
+    }
+
+    function addPackingFromText(text) {
+      const parts = text
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (parts.length === 0) return;
+
+      parts.forEach((p) => {
+        const classified = classifyPackingItem(p);
+        packingItems.push({
+          id: Date.now() + Math.random(),
+          text: p,
+          rule: classified.rule,
+          ruleClass: classified.ruleClass,
+          checked: false
+        });
+      });
+      renderChecklist();
     }
 
     function resolveSpotCategoryKey(point) {
@@ -1045,6 +1378,9 @@
       const text = `${point.name} ${point.address || ""}`;
       if (text.includes("무안국제공항") || text.includes("무안공항") || (point.lat < 35.05 && point.lng < 126.45)) {
         return "muan_airport";
+      }
+      if (text.includes("송정") || (point.lng > 126.75 && point.lng <= 126.83 && point.lat > 35.10)) {
+        return "gwangju_songjeong";
       }
       if (text.includes("전북") || text.includes("전주") || text.includes("군산") || point.lat > 35.5) {
         return "jeonbuk_jeonju";
@@ -1066,16 +1402,24 @@
       const catClassMap = { food: "cat-food", cafe: "cat-cafe", tour: "cat-tour" };
 
       document.getElementById("spotListGrid").innerHTML = list
-        .map(
-          (item) => `
-          <article class="spot-card">
-            <span class="spot-cat ${catClassMap[item.cat]}">${item.catName} · ${targetPt.name} 권역</span>
-            <h4>${item.title}</h4>
-            <p>${item.desc}</p>
-            <div class="spot-foot">${item.foot}</div>
-          </article>
-        `
-        )
+        .map((item) => {
+          const blogUrl = `https://search.naver.com/search.naver?where=blog&query=${encodeURIComponent(item.blogQuery)}`;
+          return `
+            <article class="spot-card">
+              <div>
+                <span class="spot-cat ${catClassMap[item.cat]}">${item.catName} · ${targetPt.name}</span>
+                <h4>${item.title}</h4>
+                <p>${item.desc}</p>
+              </div>
+              <div>
+                <div class="spot-foot">${item.foot}</div>
+                <a class="blog-link-btn" href="${blogUrl}" target="_blank" rel="noopener noreferrer">
+                  📝 네이버 블로그 후기 보기 ↗
+                </a>
+              </div>
+            </article>
+          `;
+        })
         .join("");
     }
 
@@ -1164,7 +1508,13 @@
       }
 
       const strokeColor =
-        selectedCompareMode === "fast" ? "#2563eb" : selectedCompareMode === "walk" ? "#7c3aed" : "#0d9488";
+        vehicleType === "car"
+          ? "#0284c7"
+          : selectedCompareMode === "fast"
+          ? "#2563eb"
+          : selectedCompareMode === "walk"
+          ? "#7c3aed"
+          : "#0d9488";
 
       polyline = new naver.maps.Polyline({
         map,
@@ -1199,19 +1549,20 @@
       const viaHtml = waypointPoint
         ? `<strong>${waypointPoint.name}</strong> (직접 지정)<span class="addr-sub">주소: ${waypointPoint.address || "-"}</span>`
         : currentOptions.routePoints.length === 3
-        ? `<strong>${currentOptions.routePoints[1].name}</strong> (자동 거점)`
-        : `<strong>단거리 직접 연결</strong>`;
+        ? `<strong>${currentOptions.routePoints[1].name}</strong> (자동 환승 거점)`
+        : `<strong>${vehicleType === "car" ? "직접 도로 주행" : "단일 구간 연결"}</strong>`;
 
       document.getElementById("routeSummaryBox").innerHTML = `
         <div>① 출발지: <strong>${originPoint.name}</strong><span class="addr-sub">주소: ${originPoint.address || "-"}</span></div>
         <div>② 경유/거점: ${viaHtml}</div>
         <div>③ 최종 목적지: <strong>${destinationPoint.name}</strong><span class="addr-sub">주소: ${destinationPoint.address || "-"}</span></div>
-        <div>📏 예상 이동거리: 약 <strong>${(totalKm * 1.28).toFixed(1)}km</strong></div>
+        <div>🚦 이동 수단: <strong>${vehicleType === "car" ? "🚗 자차·택시 (승용차)" : "🚌 대중교통 (버스·철도)"}</strong> · 예상 이동거리 약 <strong>${(totalKm * 1.26).toFixed(1)}km</strong></div>
       `;
 
-      document.getElementById("aiSummaryBanner").innerHTML = `
-        <span class="ai-badge">AI 경로 분석</span> ${currentAiNote}
-      `;
+      document.getElementById("compareSectionLabel").textContent =
+        vehicleType === "car"
+          ? "🚗 자차·택시 경로 기준 비교 (고속도로 vs 무료도로 vs 편한 길)"
+          : "🚌 대중교통 경로 기준 비교 (최단 시간 vs 최소 도보 vs 오르막 적게)";
 
       document.getElementById("coordInfo").textContent =
         `출발(${originPoint.lat.toFixed(3)}, ${originPoint.lng.toFixed(3)}) → 도착(${destinationPoint.lat.toFixed(3)}, ${destinationPoint.lng.toFixed(3)})`;
@@ -1229,8 +1580,8 @@
           <div class="compare-card ${activeClass}" data-mode="${key}">
             <span class="mode-badge ${opt.badgeClass}">${opt.label}</span>
             <div class="compare-time">${opt.totalTime}</div>
-            <div class="compare-sub">도보 ${opt.walkMin} · ${opt.transfers}</div>
-            <div class="compare-sub">${opt.slope.split(" ")[0]} 경사</div>
+            <div class="compare-sub">${vehicleType === "car" ? `예상비용 ${opt.fare}` : `도보 ${opt.walkMin} · ${opt.transfers}`}</div>
+            <div class="compare-sub">${opt.subMetric}</div>
           </div>
         `;
         })
@@ -1239,52 +1590,29 @@
       grid.querySelectorAll(".compare-card").forEach((card) => {
         card.addEventListener("click", () => {
           selectedCompareMode = card.dataset.mode;
+          currentOptions = buildAllOptions();
           renderComparison();
-          renderChart();
           renderDetail();
-          renderFlightAlert();
+          renderFlightAlertAndSchedule();
           renderMap();
         });
       });
-    }
-
-    function renderChart() {
-      const f = currentOptions.fast;
-      const w = currentOptions.walk;
-      const fl = currentOptions.flat;
-      const maxMin = Math.max(f.minutes, w.minutes, fl.minutes, 1);
-      const maxWalk = Math.max(f.walkMinutes, w.walkMinutes, fl.walkMinutes, 1);
-
-      document.getElementById("compareChartBox").innerHTML = `
-        <div class="chart-row">
-          <div class="chart-label"><span>⏱ 총 이동 시간 비교</span><span>최단 ${f.minutes}분 vs 최소도보 ${w.minutes}분 vs 평지 ${fl.minutes}분</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((currentOptions[selectedCompareMode].minutes / maxMin) * 100)}%;background:var(--fast);"></div></div>
-        </div>
-        <div class="chart-row">
-          <div class="chart-label"><span>🚶 총 도보 시간 비교</span><span>최단 ${f.walkMinutes}분 vs 최소도보 ${w.walkMinutes}분 vs 평지 ${fl.walkMinutes}분</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((currentOptions[selectedCompareMode].walkMinutes / maxWalk) * 100)}%;background:var(--walk);"></div></div>
-        </div>
-        <div class="chart-row">
-          <div class="chart-label"><span>⛰ 오르막·경사 부담도</span><span>${currentOptions[selectedCompareMode].slope}</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${currentOptions[selectedCompareMode].slopeScore}%;background:var(--flat);"></div></div>
-        </div>
-      `;
     }
 
     function renderDetail() {
       const opt = currentOptions[selectedCompareMode];
       const pillClassMap = {
         bus: "pill-bus",
+        car: "pill-car",
         subway: "pill-subway",
-        train: "pill-train",
         walk: "pill-walk"
       };
 
       document.getElementById("routeDetailBox").innerHTML = `
         <div class="metric-bars">
-          <div class="metric-item"><span>예상 시간·요금</span><strong>${opt.totalTime} / ${opt.fare}</strong></div>
-          <div class="metric-item"><span>총 도보 시간</span><strong>${opt.walkMin}</strong></div>
-          <div class="metric-item"><span>오르막·경사</span><strong>${opt.slope.split("(")[0].trim()}</strong></div>
+          <div class="metric-item"><span>예상 시간·비용</span><strong>${opt.totalTime} / ${opt.fare}</strong></div>
+          <div class="metric-item"><span>${vehicleType === "car" ? "주차 후 도보" : "총 도보 시간"}</span><strong>${opt.walkMin}</strong></div>
+          <div class="metric-item"><span>핵심 특징</span><strong>${opt.subMetric}</strong></div>
         </div>
         <ul class="timeline">
           ${opt.steps
@@ -1302,9 +1630,6 @@
             )
             .join("")}
         </ul>
-        <div class="data-disclaimer">
-          ※ 실제 노선 배차·운행 시각 및 실시간 버스 도착 정보는 지자체 BIS·시외버스·공항 연계 공지를 통해 최종 확인해야 합니다.
-        </div>
       `;
     }
 
@@ -1312,9 +1637,8 @@
       currentOptions = buildAllOptions();
       renderSummary();
       renderComparison();
-      renderChart();
       renderDetail();
-      renderFlightAlert();
+      renderFlightAlertAndSchedule();
       renderSpotCards();
       renderMap();
     }
@@ -1323,7 +1647,6 @@
       if (mode === "origin") originPoint = { ...placeObj };
       else if (mode === "waypoint") waypointPoint = { ...placeObj };
       else if (mode === "destination") destinationPoint = { ...placeObj };
-      currentAiNote = `<strong>${originPoint.name} → ${destinationPoint.name}</strong> 경로와 주소를 반영해 3가지 이동 기준을 비교했습니다.`;
       refreshAll();
     }
 
@@ -1365,6 +1688,17 @@
       }
     }
 
+    // 이동수단 토글
+    document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        vehicleType = btn.dataset.vehicle;
+        refreshAll();
+      });
+    });
+
+    // 시연 시나리오 버튼
     document.querySelectorAll(".scenario-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".scenario-btn").forEach((b) => b.classList.remove("active"));
@@ -1372,18 +1706,24 @@
 
         const sc = SCENARIOS[btn.dataset.sc];
         if (!sc) return;
+        vehicleType = sc.vehicle;
+        document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.vehicle === vehicleType);
+        });
+
         originPoint = { ...sc.origin };
         waypointPoint = sc.waypoint ? { ...sc.waypoint } : null;
         destinationPoint = { ...sc.destination };
         selectedCompareMode = sc.compareMode;
-        currentAiNote = sc.aiNote;
 
         document.getElementById("flightTimeInput").value = sc.flightTime;
         document.getElementById("flightTypeSelect").value = sc.flightType;
+        document.getElementById("stopDurationSelect").value = sc.stopDuration;
         refreshAll();
       });
     });
 
+    // ①/②/③ 지정 모드
     document.querySelectorAll("#targetModeGroup .target-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#targetModeGroup .target-btn").forEach((b) => b.classList.remove("active"));
@@ -1409,9 +1749,32 @@
       refreshAll();
     });
 
-    document.getElementById("flightTimeInput").addEventListener("change", renderFlightAlert);
-    document.getElementById("flightTypeSelect").addEventListener("change", renderFlightAlert);
+    document.getElementById("flightTimeInput").addEventListener("change", renderFlightAlertAndSchedule);
+    document.getElementById("flightTypeSelect").addEventListener("change", renderFlightAlertAndSchedule);
+    document.getElementById("stopDurationSelect").addEventListener("change", renderFlightAlertAndSchedule);
 
+    // 짐 체크리스트 이벤트
+    document.getElementById("addPackBtn").addEventListener("click", () => {
+      const inp = document.getElementById("packInput");
+      addPackingFromText(inp.value);
+      inp.value = "";
+    });
+
+    document.getElementById("packInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const inp = document.getElementById("packInput");
+        addPackingFromText(inp.value);
+        inp.value = "";
+      }
+    });
+
+    document.querySelectorAll(".pack-tag-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        addPackingFromText(btn.dataset.pack);
+      });
+    });
+
+    // 추천 스팟 탭 전환
     document.querySelectorAll("#spotTabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#spotTabs .tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1421,6 +1784,7 @@
       });
     });
 
+    renderChecklist();
     window.addEventListener("load", initMap);
   </script>
 </body>
