@@ -578,6 +578,108 @@
     .rule-checked { background: #e0e7ff; color: #3730a3; }
     .rule-ok { background: #dcfce7; color: #15803d; }
 
+    /* 미니 지뢰찾기 */
+    .ms-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .ms-stats {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .ms-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ms-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ms-btn.active {
+      background: #d97706;
+      border-color: #d97706;
+      color: #fff;
+    }
+
+    .ms-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .ms-status {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .ms-board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      max-width: 396px;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    .ms-cell {
+      aspect-ratio: 1 / 1;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      background: #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .ms-cell:hover:not(.revealed) {
+      background: #cbd5e1;
+    }
+
+    .ms-cell.revealed {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      cursor: default;
+    }
+
+    .ms-cell.mine {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .ms-n1 { color: #2563eb; }
+    .ms-n2 { color: #16a34a; }
+    .ms-n3 { color: #dc2626; }
+    .ms-n4 { color: #7c3aed; }
+    .ms-n5 { color: #b45309; }
+    .ms-n6 { color: #0d9488; }
+
     #map {
       width: 100%;
       height: 540px;
@@ -764,6 +866,22 @@
         </div>
         <div class="checklist-box" id="checklistBox"></div>
       </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="step-num">5</span>대기 시간 미니게임 · 지뢰찾기 (9×9)</h2>
+        <div class="ms-toolbar">
+          <div class="ms-stats">
+            <span>💣 지뢰: <span id="msMinesLeft">10</span></span>
+            <span>⏱️ <span id="msTimer">0</span>초</span>
+          </div>
+          <div class="ms-actions">
+            <button type="button" class="ms-btn" id="msFlagModeBtn">🚩 깃발 모드: OFF</button>
+            <button type="button" class="ms-btn primary" id="msResetBtn">새 게임</button>
+          </div>
+        </div>
+        <div class="ms-status" id="msStatus">좌클릭: 열기 · 우클릭(또는 깃발 모드): 깃발 표시</div>
+        <div class="ms-board" id="msBoard"></div>
+      </section>
     </div>
 
     <div>
@@ -788,79 +906,22 @@
 
   <script>
     const KNOWN_PLACES = [
-      {
-        keywords: ["무안국제공항", "무안공항", "공항"],
-        name: "무안국제공항",
-        address: "전라남도 무안군 망운면 공항로 970-260",
-        lat: 34.9914,
-        lng: 126.3828
-      },
-      {
-        keywords: ["전라북도청", "전북특별자치도청", "전북도청"],
-        name: "전북특별자치도청",
-        address: "전북특별자치도 전주시 완산구 효자로 225",
-        lat: 35.8203,
-        lng: 127.1088
-      },
-      {
-        keywords: ["광주대학교", "광주대"],
-        name: "광주대학교",
-        address: "광주광역시 남구 효덕로 277",
-        lat: 35.1072,
-        lng: 126.8753
-      },
-      {
-        keywords: ["광주송정역", "송정역"],
-        name: "광주송정역",
-        address: "광주광역시 광산구 상무대로 205",
-        lat: 35.1376,
-        lng: 126.7918
-      },
-      {
-        keywords: ["유스퀘어", "광천터미널", "광주종합버스터미널"],
-        name: "유스퀘어(광주종합버스터미널)",
-        address: "광주광역시 서구 무진대로 904",
-        lat: 35.1604,
-        lng: 126.8794
-      },
-      {
-        keywords: ["충장로", "금남로", "양림동"],
-        name: "충장로·양림동 문화지구",
-        address: "광주광역시 동구·남구 일대",
-        lat: 35.1499,
-        lng: 126.9169
-      },
-      {
-        keywords: ["목포역"],
-        name: "목포역",
-        address: "전라남도 목포시 영산로 98",
-        lat: 34.7875,
-        lng: 126.3876
-      },
-      {
-        keywords: ["전주시외버스터미널", "전주시외버스공용터미널"],
-        name: "전주시외버스터미널",
-        address: "전북특별자치도 전주시 덕진구 기린대로 402",
-        lat: 35.8384,
-        lng: 127.1246
-      },
-      {
-        keywords: ["군산시외버스터미널"],
-        name: "군산시외버스터미널",
-        address: "전북특별자치도 군산시 해망로 244",
-        lat: 35.9665,
-        lng: 126.7166
-      }
+      { keywords: ["무안국제공항", "무안공항", "공항"], name: "무안국제공항", address: "전라남도 무안군 망운면 공항로 970-260", lat: 34.9914, lng: 126.3828 },
+      { keywords: ["전라북도청", "전북특별자치도청", "전북도청"], name: "전북특별자치도청", address: "전북특별자치도 전주시 완산구 효자로 225", lat: 35.8203, lng: 127.1088 },
+      { keywords: ["광주대학교", "광주대"], name: "광주대학교", address: "광주광역시 남구 효덕로 277", lat: 35.1072, lng: 126.8753 },
+      { keywords: ["광주송정역", "송정역"], name: "광주송정역", address: "광주광역시 광산구 상무대로 205", lat: 35.1376, lng: 126.7918 },
+      { keywords: ["유스퀘어", "광천터미널", "광주종합버스터미널"], name: "유스퀘어(광주종합버스터미널)", address: "광주광역시 서구 무진대로 904", lat: 35.1604, lng: 126.8794 },
+      { keywords: ["충장로", "금남로", "양림동"], name: "충장로·양림동 문화지구", address: "광주광역시 동구·남구 일대", lat: 35.1499, lng: 126.9169 },
+      { keywords: ["목포역"], name: "목포역", address: "전라남도 목포시 영산로 98", lat: 34.7875, lng: 126.3876 },
+      { keywords: ["전주시외버스터미널", "전주시외버스공용터미널"], name: "전주시외버스터미널", address: "전북특별자치도 전주시 덕진구 기린대로 402", lat: 35.8384, lng: 127.1246 },
+      { keywords: ["군산시외버스터미널"], name: "군산시외버스터미널", address: "전북특별자치도 군산시 해망로 244", lat: 35.9665, lng: 126.7166 }
     ];
 
     const VERIFIED_ROUTES = [
       {
         match: (o, d) => o.name.includes("광주대") && (d.name.includes("무안") || d.name.includes("공항")),
         fast: {
-          minutes: 160,
-          walkMinutes: 14,
-          fareWon: 7450,
-          subMetric: "환승 1회 · 실제 노선 반영",
+          minutes: 160, walkMinutes: 14, fareWon: 7450, subMetric: "환승 1회 · 실제 노선 반영",
           steps: [
             { type: "walk", tag: "도보 이동", dur: "6분", schedule: "", text: "광주대학교(효덕로 277) 출발 → 인근 시내버스 정류장 이동" },
             { type: "bus", tag: "광주 시내버스(999번 축)", dur: "58분", schedule: "배차 간격 확인 필요 · 환승 대기 포함", text: "효덕·남구 방면 → 나주버스터미널 방면 이동 (약 58분)" },
@@ -869,10 +930,7 @@
           ]
         },
         walk: {
-          minutes: 175,
-          walkMinutes: 8,
-          fareWon: 7600,
-          subMetric: "도보 최소화 · 평지 환승",
+          minutes: 175, walkMinutes: 8, fareWon: 7600, subMetric: "도보 최소화 · 평지 환승",
           steps: [
             { type: "walk", tag: "최단 도보", dur: "3분", schedule: "", text: "광주대학교 인접 정류장 탑승" },
             { type: "bus", tag: "간선·시외 연계버스", dur: "112분", schedule: "환승 거점 대기 시간 포함", text: "광주→나주·무안 연계 축 이동 (보행 거리 최소화)" },
@@ -880,10 +938,7 @@
           ]
         },
         flat: {
-          minutes: 168,
-          walkMinutes: 11,
-          fareWon: 7450,
-          subMetric: "평지·저상 위주",
+          minutes: 168, walkMinutes: 11, fareWon: 7450, subMetric: "평지·저상 위주",
           steps: [
             { type: "walk", tag: "평지 도보", dur: "5분", schedule: "", text: "평지 보행로 이용 정류장 이동" },
             { type: "bus", tag: "저상·시외 연계버스", dur: "157분", schedule: "환승 대기 포함", text: "경사 구간 우회 및 평지 환승 중심 이동 → 무안국제공항" },
@@ -894,46 +949,11 @@
     ];
 
     const TRANSIT_HUBS = [
-      {
-        name: "나주·광주 연계 환승축",
-        lat: 35.0342,
-        lng: 126.7169,
-        fastMode: "시내버스(999번·47번 축) + 시외·공항 연계버스 환승",
-        flatMode: "평지 간선버스 및 터미널·정류장 연계",
-        infoTip: "실제 배차·운행 시각은 네이버 지도 길찾기 및 BIS 확인 권장"
-      },
-      {
-        name: "광주송정역 환승거점",
-        lat: 35.1376,
-        lng: 126.7918,
-        fastMode: "시내·광역 연계버스 및 공항 연계셔틀/리무진 축",
-        flatMode: "광주 도시철도 1호선(엘리베이터) 및 평지 승강장 연계",
-        infoTip: "실제 배차·운행 시각은 네이버 지도 길찾기 및 BIS 확인 권장"
-      },
-      {
-        name: "유스퀘어(광주종합버스터미널)",
-        lat: 35.1604,
-        lng: 126.8794,
-        fastMode: "시외·광역버스 및 공항 연계 직통/셔틀 축",
-        flatMode: "터미널 평지 승차홈 및 저상·광역버스 연계",
-        infoTip: "실제 시외버스 시간표는 시외버스 예매망 및 네이버 지도 확인 권장"
-      },
-      {
-        name: "목포권 연계 거점",
-        lat: 34.8112,
-        lng: 126.4165,
-        fastMode: "목포·무안 방면 시외·연계버스 축",
-        flatMode: "평지 간선버스 및 공항 연계 이동",
-        infoTip: "실제 운행 횟수·시간은 전남 BIS 및 네이버 지도 확인 권장"
-      },
-      {
-        name: "전주시외버스터미널",
-        lat: 35.8384,
-        lng: 127.1246,
-        fastMode: "전주 시내버스 환승 후 호남권 시외버스 축",
-        flatMode: "전주 도심 평지 버스 및 터미널 무장애 동선",
-        infoTip: "실제 시외버스 배차는 전주시외버스터미널 및 네이버 지도 확인 권장"
-      }
+      { name: "나주·광주 연계 환승축", lat: 35.0342, lng: 126.7169, fastMode: "시내버스(999번·47번 축) + 시외·공항 연계버스 환승", flatMode: "평지 간선버스 및 터미널·정류장 연계", infoTip: "실제 배차·운행 시각은 네이버 지도 길찾기 및 BIS 확인 권장" },
+      { name: "광주송정역 환승거점", lat: 35.1376, lng: 126.7918, fastMode: "시내·광역 연계버스 및 공항 연계셔틀/리무진 축", flatMode: "광주 도시철도 1호선(엘리베이터) 및 평지 승강장 연계", infoTip: "실제 배차·운행 시각은 네이버 지도 길찾기 및 BIS 확인 권장" },
+      { name: "유스퀘어(광주종합버스터미널)", lat: 35.1604, lng: 126.8794, fastMode: "시외·광역버스 및 공항 연계 직통/셔틀 축", flatMode: "터미널 평지 승차홈 및 저상·광역버스 연계", infoTip: "실제 시외버스 시간표는 시외버스 예매망 및 네이버 지도 확인 권장" },
+      { name: "목포권 연계 거점", lat: 34.8112, lng: 126.4165, fastMode: "목포·무안 방면 시외·연계버스 축", flatMode: "평지 간선버스 및 공항 연계 이동", infoTip: "실제 운행 횟수·시간은 전남 BIS 및 네이버 지도 확인 권장" },
+      { name: "전주시외버스터미널", lat: 35.8384, lng: 127.1246, fastMode: "전주 시내버스 환승 후 호남권 시외버스 축", flatMode: "전주 도심 평지 버스 및 터미널 무장애 동선", infoTip: "실제 시외버스 배차는 전주시외버스터미널 및 네이버 지도 확인 권장" }
     ];
 
     const LOCAL_SPOTS_DB = {
@@ -965,36 +985,9 @@
     };
 
     const SCENARIOS = {
-      sc1: {
-        vehicle: "transit",
-        origin: { ...KNOWN_PLACES[2] },
-        waypoint: null,
-        destination: { ...KNOWN_PLACES[0] },
-        flightTime: "14:30",
-        flightType: "intl",
-        stopDuration: "0",
-        compareMode: "fast"
-      },
-      sc2: {
-        vehicle: "car",
-        origin: { ...KNOWN_PLACES[1] },
-        waypoint: null,
-        destination: { ...KNOWN_PLACES[0] },
-        flightTime: "16:00",
-        flightType: "intl",
-        stopDuration: "0",
-        compareMode: "fast"
-      },
-      sc3: {
-        vehicle: "transit",
-        origin: { ...KNOWN_PLACES[0] },
-        waypoint: { ...KNOWN_PLACES[3] },
-        destination: { ...KNOWN_PLACES[5] },
-        flightTime: "11:20",
-        flightType: "arrival",
-        stopDuration: "30",
-        compareMode: "fast"
-      }
+      sc1: { vehicle: "transit", origin: { ...KNOWN_PLACES[2] }, waypoint: null, destination: { ...KNOWN_PLACES[0] }, flightTime: "14:30", flightType: "intl", stopDuration: "0", compareMode: "fast" },
+      sc2: { vehicle: "car", origin: { ...KNOWN_PLACES[1] }, waypoint: null, destination: { ...KNOWN_PLACES[0] }, flightTime: "16:00", flightType: "intl", stopDuration: "0", compareMode: "fast" },
+      sc3: { vehicle: "transit", origin: { ...KNOWN_PLACES[0] }, waypoint: { ...KNOWN_PLACES[3] }, destination: { ...KNOWN_PLACES[5] }, flightTime: "11:20", flightType: "arrival", stopDuration: "30", compareMode: "fast" }
     };
 
     let vehicleType = "transit";
@@ -1028,12 +1021,7 @@
       const R = 6371;
       const dLat = ((lat2 - lat1) * Math.PI) / 180;
       const dLng = ((lng2 - lng1) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((lat1 * Math.PI) / 180) *
-          Math.cos((lat2 * Math.PI) / 180) *
-          Math.sin(dLng / 2) *
-          Math.sin(dLng / 2);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
@@ -1042,10 +1030,7 @@
       let minDist = Infinity;
       for (const h of TRANSIT_HUBS) {
         const d = calcDistanceKm(point.lat, point.lng, h.lat, h.lng);
-        if (d < minDist) {
-          minDist = d;
-          nearest = h;
-        }
+        if (d < minDist) { minDist = d; nearest = h; }
       }
       return { ...nearest, distKm: minDist };
     }
@@ -1054,17 +1039,11 @@
       if (vehicleType === "car") return null;
       const directKm = calcDistanceKm(from.lat, from.lng, to.lat, to.lng);
       if (directKm < 12) return null;
-
       let best = TRANSIT_HUBS[0];
       let bestScore = Infinity;
       for (const h of TRANSIT_HUBS) {
-        const d1 = calcDistanceKm(from.lat, from.lng, h.lat, h.lng);
-        const d2 = calcDistanceKm(h.lat, h.lng, to.lat, to.lng);
-        const score = d1 + d2;
-        if (score < bestScore) {
-          bestScore = score;
-          best = h;
-        }
+        const score = calcDistanceKm(from.lat, from.lng, h.lat, h.lng) + calcDistanceKm(h.lat, h.lng, to.lat, to.lng);
+        if (score < bestScore) { bestScore = score; best = h; }
       }
       return best;
     }
@@ -1072,31 +1051,16 @@
     function generateRoadWaypoints(p1, p2) {
       const pts = [new naver.maps.LatLng(p1.lat, p1.lng)];
       const dist = calcDistanceKm(p1.lat, p1.lng, p2.lat, p2.lng);
-
       const involvesMuan = (p1.lat < 35.05 && p1.lng < 126.45) || (p2.lat < 35.05 && p2.lng < 126.45);
       const involvesGwangju = (p1.lng > 126.75 && p1.lat > 35.08) || (p2.lng > 126.75 && p2.lat > 35.08);
-
       if (involvesMuan && involvesGwangju && dist > 20) {
-        const mid1 = { lat: 35.012, lng: 126.475 };
-        const mid2 = { lat: 35.068, lng: 126.585 };
-        const mid3 = { lat: 35.125, lng: 126.735 };
-        const ordered = p1.lng < p2.lng ? [mid1, mid2, mid3] : [mid3, mid2, mid1];
+        const m1 = { lat: 35.012, lng: 126.475 }, m2 = { lat: 35.068, lng: 126.585 }, m3 = { lat: 35.125, lng: 126.735 };
+        const ordered = p1.lng < p2.lng ? [m1, m2, m3] : [m3, m2, m1];
         ordered.forEach((m) => pts.push(new naver.maps.LatLng(m.lat, m.lng)));
       } else if (dist > 15) {
-        pts.push(
-          new naver.maps.LatLng(
-            p1.lat + (p2.lat - p1.lat) * 0.35 + 0.015,
-            p1.lng + (p2.lng - p1.lng) * 0.35 - 0.01
-          )
-        );
-        pts.push(
-          new naver.maps.LatLng(
-            p1.lat + (p2.lat - p1.lat) * 0.7 - 0.012,
-            p1.lng + (p2.lng - p1.lng) * 0.7 + 0.015
-          )
-        );
+        pts.push(new naver.maps.LatLng(p1.lat + (p2.lat - p1.lat) * 0.35 + 0.015, p1.lng + (p2.lng - p1.lng) * 0.35 - 0.01));
+        pts.push(new naver.maps.LatLng(p1.lat + (p2.lat - p1.lat) * 0.7 - 0.012, p1.lng + (p2.lng - p1.lng) * 0.7 + 0.015));
       }
-
       pts.push(new naver.maps.LatLng(p2.lat, p2.lng));
       return pts;
     }
@@ -1112,204 +1076,76 @@
           };
         }
       }
-
       const distKm = calcDistanceKm(from.lat, from.lng, to.lat, to.lng);
       const roadKm = Math.max(1.5, distKm * 1.3);
       const isAirportDest = to.name.includes("무안") || to.name.includes("공항");
-
       if (vehicleType === "car") {
         const hwyMin = Math.max(10, Math.round((roadKm / 72) * 60 + 6));
         const freeMin = Math.max(12, Math.round((roadKm / 58) * 60 + 8));
         const easyMin = Math.max(11, Math.round((roadKm / 64) * 60 + 7));
-
         const tollFast = roadKm > 20 ? Math.round((roadKm * 55) / 100) * 100 : 0;
         const fuelFast = Math.round((roadKm * 135) / 100) * 100;
         const fuelFree = Math.round((roadKm * 125) / 100) * 100;
-
-        const parkingNote = isAirportDest
-          ? "무안국제공항 주차장 무료 운영(약 2,100면) · 주차 후 터미널 도보 3분"
-          : "목적지 인근 공영·부설 주차장 이용";
-
+        const parkingNote = isAirportDest ? "무안국제공항 주차장 무료 운영(약 2,100면) · 주차 후 터미널 도보 3분" : "목적지 인근 공영·부설 주차장 이용";
         return {
-          fast: {
-            label: "최단 시간(고속도로)",
-            badgeClass: "mode-fast",
-            minutes: hwyMin,
-            walkMinutes: 3,
-            fareWon: tollFast + fuelFast,
-            subMetric: `통행료 약 ${tollFast.toLocaleString()}원`,
-            steps: [
-              { type: "car", tag: "고속도로 우선", dur: `${Math.max(6, hwyMin - 3)}분`, schedule: `예상 유류비 약 ${fuelFast.toLocaleString()}원 · 통행료 약 ${tollFast.toLocaleString()}원`, text: `${from.name} 출발 → 무안광주고속도로·서해안고속도로 축 주행 → ${to.name} (약 ${roadKm.toFixed(1)}km)` },
-              { type: "walk", tag: "주차 후 이동", dur: "3분", schedule: parkingNote, text: `${to.name} 주차장 하차 후 여객터미널/출입구 진입` }
-            ]
-          },
-          walk: {
-            label: "통행료 절약(국도)",
-            badgeClass: "mode-walk",
-            minutes: freeMin,
-            walkMinutes: 3,
-            fareWon: fuelFree,
-            subMetric: "통행료 0원",
-            steps: [
-              { type: "car", tag: "무료도로 우선", dur: `${Math.max(8, freeMin - 3)}분`, schedule: `통행료 0원 · 예상 유류비 약 ${fuelFree.toLocaleString()}원`, text: `${from.name} 출발 → 일반국도·지방도 중심 이동 → ${to.name} (약 ${(roadKm * 1.06).toFixed(1)}km)` },
-              { type: "walk", tag: "주차 후 이동", dur: "3분", schedule: parkingNote, text: `${to.name} 주차 구역 하차 및 진입` }
-            ]
-          },
-          flat: {
-            label: "편한 길(넓은 도로)",
-            badgeClass: "mode-flat",
-            minutes: easyMin,
-            walkMinutes: 3,
-            fareWon: tollFast + fuelFast,
-            subMetric: "넓은 간선 위주",
-            steps: [
-              { type: "car", tag: "간선·넓은 도로", dur: `${Math.max(7, easyMin - 3)}분`, schedule: parkingNote, text: `${from.name} 출발 → 주요 간선도로 위주 주행 → ${to.name}` },
-              { type: "walk", tag: "터미널 진입", dur: "3분", schedule: "", text: `${to.name} 여객청사 인접 주차 구역 하차` }
-            ]
-          }
+          fast: { label: "최단 시간(고속도로)", badgeClass: "mode-fast", minutes: hwyMin, walkMinutes: 3, fareWon: tollFast + fuelFast, subMetric: `통행료 약 ${tollFast.toLocaleString()}원`, steps: [{ type: "car", tag: "고속도로 우선", dur: `${Math.max(6, hwyMin - 3)}분`, schedule: `예상 유류비 약 ${fuelFast.toLocaleString()}원 · 통행료 약 ${tollFast.toLocaleString()}원`, text: `${from.name} 출발 → 무안광주고속도로·서해안고속도로 축 주행 → ${to.name} (약 ${roadKm.toFixed(1)}km)` }, { type: "walk", tag: "주차 후 이동", dur: "3분", schedule: parkingNote, text: `${to.name} 주차장 하차 후 여객터미널/출입구 진입` }] },
+          walk: { label: "통행료 절약(국도)", badgeClass: "mode-walk", minutes: freeMin, walkMinutes: 3, fareWon: fuelFree, subMetric: "통행료 0원", steps: [{ type: "car", tag: "무료도로 우선", dur: `${Math.max(8, freeMin - 3)}분`, schedule: `통행료 0원 · 예상 유류비 약 ${fuelFree.toLocaleString()}원`, text: `${from.name} 출발 → 일반국도·지방도 중심 이동 → ${to.name} (약 ${(roadKm * 1.06).toFixed(1)}km)` }, { type: "walk", tag: "주차 후 이동", dur: "3분", schedule: parkingNote, text: `${to.name} 주차 구역 하차 및 진입` }] },
+          flat: { label: "편한 길(넓은 도로)", badgeClass: "mode-flat", minutes: easyMin, walkMinutes: 3, fareWon: tollFast + fuelFast, subMetric: "넓은 간선 위주", steps: [{ type: "car", tag: "간선·넓은 도로", dur: `${Math.max(7, easyMin - 3)}분`, schedule: parkingNote, text: `${from.name} 출발 → 주요 간선도로 위주 주행 → ${to.name}` }, { type: "walk", tag: "터미널 진입", dur: "3분", schedule: "", text: `${to.name} 여객청사 인접 주차 구역 하차` }] }
         };
       }
-
       const nearFrom = findNearestHub(from);
       const isIntercity = roadKm > 18;
       const transferWaitMin = isIntercity ? 35 : 8;
-
       const fastRideMin = Math.max(10, Math.round((roadKm / (isIntercity ? 48 : 22)) * 60) + transferWaitMin);
       const walkRideMin = Math.max(12, Math.round((roadKm / (isIntercity ? 42 : 20)) * 60) + transferWaitMin + 6);
       const flatRideMin = Math.max(11, Math.round((roadKm / (isIntercity ? 45 : 21)) * 60) + transferWaitMin + 3);
-
-      const fastWalk = distKm < 6 ? 5 : 9;
-      const walkWalk = distKm < 6 ? 3 : 5;
-      const flatWalk = distKm < 6 ? 5 : 7;
-
+      const fastWalk = distKm < 6 ? 5 : 9, walkWalk = distKm < 6 ? 3 : 5, flatWalk = distKm < 6 ? 5 : 7;
       const fareFast = Math.round((1500 + roadKm * (isIntercity ? 120 : 65)) / 100) * 100;
       const fareWalk = Math.round((1500 + roadKm * (isIntercity ? 125 : 70)) / 100) * 100;
       const fareFlat = Math.round((1500 + roadKm * (isIntercity ? 122 : 68)) / 100) * 100;
-
-      const routeTitle = customStopName
-        ? `${from.name} → [${customStopName}] 경유 → ${to.name}`
-        : `${from.name} → ${to.name}`;
-
+      const routeTitle = customStopName ? `${from.name} → [${customStopName}] 경유 → ${to.name}` : `${from.name} → ${to.name}`;
       return {
-        fast: {
-          label: "최단 시간",
-          badgeClass: "mode-fast",
-          minutes: fastRideMin + fastWalk,
-          walkMinutes: fastWalk,
-          fareWon: fareFast,
-          subMetric: "환승 대기 포함",
-          steps: [
-            { type: "walk", tag: "도보 이동", dur: `${Math.ceil(fastWalk * 0.6)}분`, schedule: "", text: `${from.name} 출발 → 인근 정류장/거점(${nearFrom.name} 축) 이동` },
-            {
-              type: isIntercity ? "bus" : "subway",
-              tag: isIntercity ? "시내·시외 연계버스" : "시내버스·도시철도",
-              dur: `${fastRideMin}분`,
-              schedule: nearFrom.infoTip,
-              text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.fastMode})`
-            },
-            { type: "walk", tag: "도보 도착", dur: `${Math.max(1, Math.floor(fastWalk * 0.4))}분`, schedule: "", text: `${to.name} 도착 구역 하차 및 진입` }
-          ]
-        },
-        walk: {
-          label: "최소 도보",
-          badgeClass: "mode-walk",
-          minutes: walkRideMin + walkWalk,
-          walkMinutes: walkWalk,
-          fareWon: fareWalk,
-          subMetric: "낮음 경사",
-          steps: [
-            { type: "walk", tag: "최단 도보", dur: `${Math.max(1, Math.ceil(walkWalk * 0.5))}분`, schedule: "", text: `${from.name} 인접 정류장 탑승 (보행 거리 최소화)` },
-            {
-              type: "bus",
-              tag: "근접 정류장 연계",
-              dur: `${walkRideMin}분`,
-              schedule: nearFrom.infoTip,
-              text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.fastMode})`
-            },
-            { type: "walk", tag: "출입구 도보", dur: `${Math.max(1, Math.floor(walkWalk * 0.5))}분`, schedule: "", text: `${to.name} 주출입구 최인접 지점 하차` }
-          ]
-        },
-        flat: {
-          label: "오르막 적게",
-          badgeClass: "mode-flat",
-          minutes: flatRideMin + flatWalk,
-          walkMinutes: flatWalk,
-          fareWon: fareFlat,
-          subMetric: "최소 경사(평지)",
-          steps: [
-            { type: "walk", tag: "평지 도보", dur: `${Math.max(1, Math.ceil(flatWalk * 0.5))}분`, schedule: "", text: `${from.name} → 경사·계단을 피한 평지 보도 및 엘리베이터 이동` },
-            {
-              type: "subway",
-              tag: "평지·무장애 연계",
-              dur: `${flatRideMin}분`,
-              schedule: nearFrom.infoTip,
-              text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.flatMode})`
-            },
-            { type: "walk", tag: "무장애 진입", dur: `${Math.max(1, Math.floor(flatWalk * 0.5))}분`, schedule: "", text: `${to.name} 1층·무장애 동선 진입` }
-          ]
-        }
+        fast: { label: "최단 시간", badgeClass: "mode-fast", minutes: fastRideMin + fastWalk, walkMinutes: fastWalk, fareWon: fareFast, subMetric: "환승 대기 포함", steps: [{ type: "walk", tag: "도보 이동", dur: `${Math.ceil(fastWalk * 0.6)}분`, schedule: "", text: `${from.name} 출발 → 인근 정류장/거점(${nearFrom.name} 축) 이동` }, { type: isIntercity ? "bus" : "subway", tag: isIntercity ? "시내·시외 연계버스" : "시내버스·도시철도", dur: `${fastRideMin}분`, schedule: nearFrom.infoTip, text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.fastMode})` }, { type: "walk", tag: "도보 도착", dur: `${Math.max(1, Math.floor(fastWalk * 0.4))}분`, schedule: "", text: `${to.name} 도착 구역 하차 및 진입` }] },
+        walk: { label: "최소 도보", badgeClass: "mode-walk", minutes: walkRideMin + walkWalk, walkMinutes: walkWalk, fareWon: fareWalk, subMetric: "낮음 경사", steps: [{ type: "walk", tag: "최단 도보", dur: `${Math.max(1, Math.ceil(walkWalk * 0.5))}분`, schedule: "", text: `${from.name} 인접 정류장 탑승 (보행 거리 최소화)` }, { type: "bus", tag: "근접 정류장 연계", dur: `${walkRideMin}분`, schedule: nearFrom.infoTip, text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.fastMode})` }, { type: "walk", tag: "출입구 도보", dur: `${Math.max(1, Math.floor(walkWalk * 0.5))}분`, schedule: "", text: `${to.name} 주출입구 최인접 지점 하차` }] },
+        flat: { label: "오르막 적게", badgeClass: "mode-flat", minutes: flatRideMin + flatWalk, walkMinutes: flatWalk, fareWon: fareFlat, subMetric: "최소 경사(평지)", steps: [{ type: "walk", tag: "평지 도보", dur: `${Math.max(1, Math.ceil(flatWalk * 0.5))}분`, schedule: "", text: `${from.name} → 경사·계단을 피한 평지 보도 및 엘리베이터 이동` }, { type: "subway", tag: "평지·무장애 연계", dur: `${flatRideMin}분`, schedule: nearFrom.infoTip, text: `${routeTitle} (약 ${roadKm.toFixed(1)}km · ${nearFrom.flatMode})` }, { type: "walk", tag: "무장애 진입", dur: `${Math.max(1, Math.floor(flatWalk * 0.5))}분`, schedule: "", text: `${to.name} 1층·무장애 동선 진입` }] }
       };
     }
 
     function combineSegments(segA, segB) {
-      return {
-        label: segA.label,
-        badgeClass: segA.badgeClass,
-        minutes: segA.minutes + segB.minutes,
-        walkMinutes: segA.walkMinutes + segB.walkMinutes,
-        fareWon: segA.fareWon + segB.fareWon,
-        subMetric: segA.subMetric,
-        steps: [...segA.steps, ...segB.steps]
-      };
+      return { label: segA.label, badgeClass: segA.badgeClass, minutes: segA.minutes + segB.minutes, walkMinutes: segA.walkMinutes + segB.walkMinutes, fareWon: segA.fareWon + segB.fareWon, subMetric: segA.subMetric, steps: [...segA.steps, ...segB.steps] };
     }
 
     function buildAllOptions() {
       const autoHub = recommendIntermediateHub(originPoint, destinationPoint);
       const effectiveWaypoint = waypointPoint || autoHub;
-
       if (effectiveWaypoint) {
         const s1 = buildSegmentDetail(originPoint, effectiveWaypoint, waypointPoint ? waypointPoint.name : null);
         const s2 = buildSegmentDetail(effectiveWaypoint, destinationPoint, null);
-
-        const fastM = combineSegments(s1.fast, s2.fast);
-        const walkM = combineSegments(s1.walk, s2.walk);
-        const flatM = combineSegments(s1.flat, s2.flat);
-
+        const fastM = combineSegments(s1.fast, s2.fast), walkM = combineSegments(s1.walk, s2.walk), flatM = combineSegments(s1.flat, s2.flat);
         return {
           fast: { ...fastM, totalTime: `${fastM.minutes}분`, walkMin: `${fastM.walkMinutes}분`, fare: `${fastM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 포함" : "거점 연계" },
           walk: { ...walkM, totalTime: `${walkM.minutes}분`, walkMin: `${walkM.walkMinutes}분`, fare: `${walkM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 포함" : "거점 연계" },
           flat: { ...flatM, totalTime: `${flatM.minutes}분`, walkMin: `${flatM.walkMinutes}분`, fare: `${flatM.fareWon.toLocaleString()}원`, transfers: waypointPoint ? "경유지 포함" : "거점 연계" },
-          routePoints: [originPoint, effectiveWaypoint, destinationPoint],
-          isCustomWaypoint: Boolean(waypointPoint),
-          leg1Minutes: s1[selectedCompareMode].minutes,
-          leg2Minutes: s2[selectedCompareMode].minutes
+          routePoints: [originPoint, effectiveWaypoint, destinationPoint], isCustomWaypoint: Boolean(waypointPoint), leg1Minutes: s1[selectedCompareMode].minutes, leg2Minutes: s2[selectedCompareMode].minutes
         };
       }
-
       const direct = buildSegmentDetail(originPoint, destinationPoint, null);
       return {
         fast: { ...direct.fast, totalTime: `${direct.fast.minutes}분`, walkMin: `${direct.fast.walkMinutes}분`, fare: `${direct.fast.fareWon.toLocaleString()}원`, transfers: vehicleType === "car" ? "직접 주행" : "연계 노선" },
         walk: { ...direct.walk, totalTime: `${direct.walk.minutes}분`, walkMin: `${direct.walk.walkMinutes}분`, fare: `${direct.walk.fareWon.toLocaleString()}원`, transfers: vehicleType === "car" ? "직접 주행" : "연계 노선" },
         flat: { ...direct.flat, totalTime: `${direct.flat.minutes}분`, walkMin: `${direct.flat.walkMinutes}분`, fare: `${direct.flat.fareWon.toLocaleString()}원`, transfers: vehicleType === "car" ? "직접 주행" : "연계 노선" },
-        routePoints: [originPoint, destinationPoint],
-        isCustomWaypoint: false,
-        leg1Minutes: direct[selectedCompareMode].minutes,
-        leg2Minutes: 0
+        routePoints: [originPoint, destinationPoint], isCustomWaypoint: false, leg1Minutes: direct[selectedCompareMode].minutes, leg2Minutes: 0
       };
     }
 
     function formatMinutesToHHMM(totalMin) {
       const normalized = ((totalMin % 1440) + 1440) % 1440;
-      const hh = String(Math.floor(normalized / 60)).padStart(2, "0");
-      const mm = String(normalized % 60).padStart(2, "0");
-      return `${hh}:${mm}`;
+      return `${String(Math.floor(normalized / 60)).padStart(2, "0")}:${String(normalized % 60).padStart(2, "0")}`;
     }
 
     function buildNaverDirectionsUrl() {
       const modeParam = vehicleType === "car" ? "car" : "public";
-      const sName = encodeURIComponent(originPoint.name);
-      const eName = encodeURIComponent(destinationPoint.name);
-      return `https://map.naver.com/p/directions/${originPoint.lng},${originPoint.lat},${sName}/${destinationPoint.lng},${destinationPoint.lat},${eName}/-/${modeParam}`;
+      return `https://map.naver.com/p/directions/${originPoint.lng},${originPoint.lat},${encodeURIComponent(originPoint.name)}/${destinationPoint.lng},${destinationPoint.lat},${encodeURIComponent(destinationPoint.name)}/-/${modeParam}`;
     }
 
     function renderFlightAlertAndSchedule() {
@@ -1318,102 +1154,42 @@
       const stopMin = parseInt(document.getElementById("stopDurationSelect").value, 10) || 0;
       const opt = currentOptions[selectedCompareMode];
       if (!opt) return;
-
       const [hh, mm] = timeVal.split(":").map((n) => parseInt(n, 10) || 0);
       const flightTotalMin = hh * 60 + mm;
       const hasMidPoint = currentOptions.routePoints && currentOptions.routePoints.length === 3;
       const midPoint = hasMidPoint ? currentOptions.routePoints[1] : null;
       const actualStopMin = hasMidPoint ? stopMin : 0;
-
       const scheduleSlots = [];
-
       if (typeVal === "arrival") {
         const exitAirportMin = flightTotalMin + 25;
-        document.getElementById("flightAlertBox").innerHTML =
-          `🛬 <strong>입국 후 일정 안내:</strong> ${timeVal} 공항 도착 → 입국·수하물 수취(약 25분) 후 ${vehicleType === "car" ? "차량" : "대중교통"} 출발 시, <strong>${destinationPoint.name}</strong> 예상 도착은 <strong>${formatMinutesToHHMM(exitAirportMin + opt.minutes + actualStopMin)}</strong>입니다.`;
-
+        document.getElementById("flightAlertBox").innerHTML = `🛬 <strong>입국 후 일정 안내:</strong> ${timeVal} 공항 도착 → 입국·수하물 수취(약 25분) 후 ${vehicleType === "car" ? "차량" : "대중교통"} 출발 시, <strong>${destinationPoint.name}</strong> 예상 도착은 <strong>${formatMinutesToHHMM(exitAirportMin + opt.minutes + actualStopMin)}</strong>입니다.`;
         scheduleSlots.push({ time: timeVal, title: `✈️ ${originPoint.name} 항공편 도착`, desc: "항공기 착륙 및 하기 진행" });
-        scheduleSlots.push({
-          time: formatMinutesToHHMM(exitAirportMin),
-          title: `${vehicleType === "car" ? "🚗 공항 무료주차장 출차" : "🚌 공항 연계 교통편 탑승"}`,
-          desc: `입국 수속 및 수하물 수취 완료 후 ${midPoint ? midPoint.name : destinationPoint.name} 방면 출발`
-        });
-
+        scheduleSlots.push({ time: formatMinutesToHHMM(exitAirportMin), title: `${vehicleType === "car" ? "🚗 공항 무료주차장 출차" : "🚌 공항 연계 교통편 탑승"}`, desc: `입국 수속 및 수하물 수취 완료 후 ${midPoint ? midPoint.name : destinationPoint.name} 방면 출발` });
         if (midPoint) {
           const arrMid = exitAirportMin + (currentOptions.leg1Minutes || Math.round(opt.minutes * 0.5));
-          scheduleSlots.push({
-            time: formatMinutesToHHMM(arrMid),
-            title: `🚩 ${midPoint.name} 도착${actualStopMin > 0 ? ` (체류 ${actualStopMin}분)` : ""}`,
-            desc: actualStopMin > 0 ? "주변 맛집 식사·카페 휴식 후 최종 목적지로 출발" : "환승 후 최종 목적지로 이동"
-          });
+          scheduleSlots.push({ time: formatMinutesToHHMM(arrMid), title: `🚩 ${midPoint.name} 도착${actualStopMin > 0 ? ` (체류 ${actualStopMin}분)` : ""}`, desc: actualStopMin > 0 ? "주변 맛집 식사·카페 휴식 후 최종 목적지로 출발" : "환승 후 최종 목적지로 이동" });
         }
-
-        scheduleSlots.push({
-          time: formatMinutesToHHMM(exitAirportMin + opt.minutes + actualStopMin),
-          title: `📍 ${destinationPoint.name} 최종 도착`,
-          desc: "목적지 도착 및 현지 관광·일정 시작"
-        });
+        scheduleSlots.push({ time: formatMinutesToHHMM(exitAirportMin + opt.minutes + actualStopMin), title: `📍 ${destinationPoint.name} 최종 도착`, desc: "목적지 도착 및 현지 관광·일정 시작" });
       } else {
         const bufferMin = typeVal === "intl" ? 120 : 60;
         const airportTargetMin = flightTotalMin - bufferMin;
         const departOriginMin = airportTargetMin - opt.minutes - actualStopMin;
-
-        document.getElementById("flightAlertBox").innerHTML =
-          `⏰ <strong>AI 출발 역산 알림 (${opt.label}):</strong> ${timeVal} 항공편 수속 마감(<strong>${formatMinutesToHHMM(airportTargetMin)}</strong>)까지 도착하려면, 늦어도 <strong>${formatMinutesToHHMM(departOriginMin)}</strong>에 <strong>${originPoint.name}</strong>에서 출발하는 것이 좋습니다.`;
-
-        scheduleSlots.push({
-          time: formatMinutesToHHMM(departOriginMin),
-          title: `${vehicleType === "car" ? "🚗" : "🚌"} ${originPoint.name} 출발`,
-          desc: `${opt.label} 기준 이동 시작 (예상 소요 ${opt.minutes}분${actualStopMin > 0 ? ` + 경유 체류 ${actualStopMin}분` : ""})`
-        });
-
+        document.getElementById("flightAlertBox").innerHTML = `⏰ <strong>AI 출발 역산 알림 (${opt.label}):</strong> ${timeVal} 항공편 수속 마감(<strong>${formatMinutesToHHMM(airportTargetMin)}</strong>)까지 도착하려면, 늦어도 <strong>${formatMinutesToHHMM(departOriginMin)}</strong>에 <strong>${originPoint.name}</strong>에서 출발하는 것이 좋습니다.`;
+        scheduleSlots.push({ time: formatMinutesToHHMM(departOriginMin), title: `${vehicleType === "car" ? "🚗" : "🚌"} ${originPoint.name} 출발`, desc: `${opt.label} 기준 이동 시작 (예상 소요 ${opt.minutes}분${actualStopMin > 0 ? ` + 경유 체류 ${actualStopMin}분` : ""})` });
         if (midPoint) {
           const arrMid = departOriginMin + (currentOptions.leg1Minutes || Math.round(opt.minutes * 0.5));
-          scheduleSlots.push({
-            time: formatMinutesToHHMM(arrMid),
-            title: `🚩 ${midPoint.name} 도착${actualStopMin > 0 ? ` · 식사/휴식 ${actualStopMin}분` : " · 환승"}`,
-            desc: actualStopMin > 0
-              ? `${formatMinutesToHHMM(arrMid + actualStopMin)}까지 식사·휴식 후 공항으로 출발`
-              : "공항 방면 연계 교통편으로 환승"
-          });
+          scheduleSlots.push({ time: formatMinutesToHHMM(arrMid), title: `🚩 ${midPoint.name} 도착${actualStopMin > 0 ? ` · 식사/휴식 ${actualStopMin}분` : " · 환승"}`, desc: actualStopMin > 0 ? `${formatMinutesToHHMM(arrMid + actualStopMin)}까지 식사·휴식 후 공항으로 출발` : "공항 방면 연계 교통편으로 환승" });
         }
-
-        scheduleSlots.push({
-          time: formatMinutesToHHMM(airportTargetMin),
-          title: `🏢 ${destinationPoint.name} 도착 & 수하물 위탁`,
-          desc: `${typeVal === "intl" ? "국제선 출발 2시간 전" : "국내선 출발 1시간 전"} 도착 · 체크인 및 보안검색 진행`
-        });
-
-        scheduleSlots.push({
-          time: timeVal,
-          title: `✈️ 항공편 탑승 및 출발`,
-          desc: "탑승구 마감 전 여유 있게 탑승 완료"
-        });
+        scheduleSlots.push({ time: formatMinutesToHHMM(airportTargetMin), title: `🏢 ${destinationPoint.name} 도착 & 수하물 위탁`, desc: `${typeVal === "intl" ? "국제선 출발 2시간 전" : "국내선 출발 1시간 전"} 도착 · 체크인 및 보안검색 진행` });
+        scheduleSlots.push({ time: timeVal, title: `✈️ 항공편 탑승 및 출발`, desc: "탑승구 마감 전 여유 있게 탑승 완료" });
       }
-
-      document.getElementById("agentScheduleList").innerHTML = scheduleSlots
-        .map(
-          (slot) => `
-          <div class="agent-slot">
-            <div class="slot-time">${slot.time}</div>
-            <div>
-              <div class="slot-title">${slot.title}</div>
-              <div class="slot-desc">${slot.desc}</div>
-            </div>
-          </div>
-        `
-        )
-        .join("");
+      document.getElementById("agentScheduleList").innerHTML = scheduleSlots.map((slot) => `<div class="agent-slot"><div class="slot-time">${slot.time}</div><div><div class="slot-title">${slot.title}</div><div class="slot-desc">${slot.desc}</div></div></div>`).join("");
     }
 
     function classifyPackingItem(rawText) {
       const t = rawText.trim();
-      if (t.includes("배터리") || t.includes("전자담배") || t.includes("라이터") || t.includes("여권") || t.includes("신분증") || t.includes("노트북")) {
-        return { rule: "기내 반입 필수 · 위탁 금지", ruleClass: "rule-cabin" };
-      }
-      if (t.includes("액체") || t.includes("스킨") || t.includes("로션") || t.includes("샴푸") || t.includes("향수") || t.includes("치약") || t.includes("화장품") || t.includes("칼") || t.includes("가위")) {
-        return { rule: "100ml 초과 시 위탁 수하물", ruleClass: "rule-checked" };
-      }
+      if (t.includes("배터리") || t.includes("전자담배") || t.includes("라이터") || t.includes("여권") || t.includes("신분증") || t.includes("노트북")) return { rule: "기내 반입 필수 · 위탁 금지", ruleClass: "rule-cabin" };
+      if (t.includes("액체") || t.includes("스킨") || t.includes("로션") || t.includes("샴푸") || t.includes("향수") || t.includes("치약") || t.includes("화장품") || t.includes("칼") || t.includes("가위")) return { rule: "100ml 초과 시 위탁 수하물", ruleClass: "rule-checked" };
       return { rule: "기내·위탁 모두 가능", ruleClass: "rule-ok" };
     }
 
@@ -1423,474 +1199,332 @@
         box.innerHTML = `<div class="check-item" style="color: var(--muted);">등록된 짐 항목이 없습니다. 위 입력창이나 빠른 태그로 항목을 추가해 보세요.</div>`;
         return;
       }
-
-      box.innerHTML = packingItems
-        .map(
-          (item) => `
-          <div class="check-item">
-            <label class="check-left">
-              <input type="checkbox" data-id="${item.id}" ${item.checked ? "checked" : ""} />
-              <span class="${item.checked ? "checked-text" : ""}">${item.text}</span>
-            </label>
-            <div class="check-right">
-              <span class="rule-badge ${item.ruleClass}">${item.rule}</span>
-              <button type="button" class="delete-item-btn" data-del-id="${item.id}" title="항목 삭제">✕</button>
-            </div>
+      box.innerHTML = packingItems.map((item) => `
+        <div class="check-item">
+          <label class="check-left">
+            <input type="checkbox" data-id="${item.id}" ${item.checked ? "checked" : ""} />
+            <span class="${item.checked ? "checked-text" : ""}">${item.text}</span>
+          </label>
+          <div class="check-right">
+            <span class="rule-badge ${item.ruleClass}">${item.rule}</span>
+            <button type="button" class="delete-item-btn" data-del-id="${item.id}" title="항목 삭제">✕</button>
           </div>
-        `
-        )
-        .join("");
-
+        </div>
+      `).join("");
       box.querySelectorAll("input[type='checkbox']").forEach((cb) => {
         cb.addEventListener("change", () => {
-          const targetId = cb.dataset.id;
-          const target = packingItems.find((i) => i.id === targetId);
-          if (target) {
-            target.checked = cb.checked;
-          }
+          const target = packingItems.find((i) => i.id === cb.dataset.id);
+          if (target) target.checked = cb.checked;
           renderChecklist();
         });
       });
-
       box.querySelectorAll(".delete-item-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const delId = btn.dataset.delId;
-          packingItems = packingItems.filter((i) => i.id !== delId);
+          packingItems = packingItems.filter((i) => i.id !== btn.dataset.delId);
           renderChecklist();
         });
       });
     }
 
     function addPackingFromText(text) {
-      const parts = text
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const parts = text.split(",").map((s) => s.trim()).filter(Boolean);
       if (parts.length === 0) return;
-
       parts.forEach((p) => {
         const classified = classifyPackingItem(p);
-        packingItems.push({
-          id: makeItemId(),
-          text: p,
-          rule: classified.rule,
-          ruleClass: classified.ruleClass,
-          checked: false
-        });
+        packingItems.push({ id: makeItemId(), text: p, rule: classified.rule, ruleClass: classified.ruleClass, checked: false });
       });
       renderChecklist();
+    }
+
+    /* 지뢰찾기 (9x9, 지뢰 10개) */
+    const MS_ROWS = 9, MS_COLS = 9, MS_MINES = 10;
+    let msGrid = [], msFirstClick = true, msGameOver = false, msFlagMode = false, msSeconds = 0, msTimerId = null;
+
+    function msStartTimer() {
+      if (msTimerId) return;
+      msTimerId = setInterval(() => {
+        msSeconds += 1;
+        document.getElementById("msTimer").textContent = String(msSeconds);
+      }, 1000);
+    }
+
+    function msStopTimer() {
+      if (msTimerId) { clearInterval(msTimerId); msTimerId = null; }
+    }
+
+    function msInitGame() {
+      msStopTimer();
+      msSeconds = 0;
+      msFirstClick = true;
+      msGameOver = false;
+      document.getElementById("msTimer").textContent = "0";
+      document.getElementById("msMinesLeft").textContent = String(MS_MINES);
+      document.getElementById("msStatus").textContent = "좌클릭: 열기 · 우클릭(또는 깃발 모드): 깃발 표시";
+      msGrid = Array.from({ length: MS_ROWS }, (_, r) =>
+        Array.from({ length: MS_COLS }, (_, c) => ({ r, c, mine: false, revealed: false, flagged: false, adj: 0 }))
+      );
+      renderMsBoard();
+    }
+
+    function msPlaceMines(safeR, safeC) {
+      let placed = 0;
+      while (placed < MS_MINES) {
+        const r = Math.floor(Math.random() * MS_ROWS);
+        const c = Math.floor(Math.random() * MS_COLS);
+        const nearSafe = Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1;
+        if (!msGrid[r][c].mine && !nearSafe) {
+          msGrid[r][c].mine = true;
+          placed += 1;
+        }
+      }
+      for (let r = 0; r < MS_ROWS; r++) {
+        for (let c = 0; c < MS_COLS; c++) {
+          if (msGrid[r][c].mine) continue;
+          let count = 0;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < MS_ROWS && nc >= 0 && nc < MS_COLS && msGrid[nr][nc].mine) count += 1;
+            }
+          }
+          msGrid[r][c].adj = count;
+        }
+      }
+    }
+
+    function msRevealCell(r, c) {
+      if (msGameOver) return;
+      const cell = msGrid[r][c];
+      if (cell.revealed || cell.flagged) return;
+      if (msFirstClick) {
+        msFirstClick = false;
+        msPlaceMines(r, c);
+        msStartTimer();
+      }
+      cell.revealed = true;
+      if (cell.mine) {
+        msGameOver = true;
+        msStopTimer();
+        msGrid.forEach((row) => row.forEach((item) => { if (item.mine) item.revealed = true; }));
+        document.getElementById("msStatus").textContent = "💥 지뢰를 밟았습니다! '새 게임'을 눌러 다시 도전해 보세요.";
+        renderMsBoard();
+        return;
+      }
+      if (cell.adj === 0) {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < MS_ROWS && nc >= 0 && nc < MS_COLS && !msGrid[nr][nc].revealed) msRevealCell(nr, nc);
+          }
+        }
+      }
+      msCheckWin();
+      renderMsBoard();
+    }
+
+    function msToggleFlag(r, c) {
+      if (msGameOver) return;
+      const cell = msGrid[r][c];
+      if (cell.revealed) return;
+      cell.flagged = !cell.flagged;
+      const flagCount = msGrid.flat().filter((item) => item.flagged).length;
+      document.getElementById("msMinesLeft").textContent = String(MS_MINES - flagCount);
+      renderMsBoard();
+    }
+
+    function msCheckWin() {
+      const safeTotal = MS_ROWS * MS_COLS - MS_MINES;
+      const revealedSafe = msGrid.flat().filter((item) => item.revealed && !item.mine).length;
+      if (revealedSafe === safeTotal) {
+        msGameOver = true;
+        msStopTimer();
+        document.getElementById("msStatus").textContent = `🎉 클리어! ${msSeconds}초 만에 모든 안전 칸을 열었습니다.`;
+      }
+    }
+
+    function renderMsBoard() {
+      const board = document.getElementById("msBoard");
+      board.innerHTML = msGrid.flat().map((cell) => {
+        let cls = "ms-cell";
+        let label = "";
+        if (cell.revealed) {
+          cls += " revealed";
+          if (cell.mine) { cls += " mine"; label = "💣"; }
+          else if (cell.adj > 0) { cls += ` ms-n${cell.adj}`; label = String(cell.adj); }
+        } else if (cell.flagged) {
+          label = "🚩";
+        }
+        return `<button type="button" class="${cls}" data-r="${cell.r}" data-c="${cell.c}">${label}</button>`;
+      }).join("");
+
+      board.querySelectorAll(".ms-cell").forEach((btn) => {
+        const r = parseInt(btn.dataset.r, 10);
+        const c = parseInt(btn.dataset.c, 10);
+        btn.addEventListener("click", () => {
+          if (msFlagMode) msToggleFlag(r, c);
+          else msRevealCell(r, c);
+        });
+        btn.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          msToggleFlag(r, c);
+        });
+      });
     }
 
     function resolveSpotCategoryKey(point) {
       if (!point) return "muan_airport";
       const text = `${point.name} ${point.address || ""}`;
-      if (text.includes("무안국제공항") || text.includes("무안공항") || (point.lat < 35.05 && point.lng < 126.45)) {
-        return "muan_airport";
-      }
-      if (text.includes("송정") || (point.lng > 126.75 && point.lng <= 126.83 && point.lat > 35.10)) {
-        return "gwangju_songjeong";
-      }
-      if (text.includes("전북") || text.includes("전주") || text.includes("군산") || point.lat > 35.5) {
-        return "jeonbuk_jeonju";
-      }
-      if (text.includes("광주") || (point.lat >= 35.08 && point.lat <= 35.22 && point.lng >= 126.75 && point.lng <= 127.0)) {
-        return "gwangju_area";
-      }
+      if (text.includes("무안국제공항") || text.includes("무안공항") || (point.lat < 35.05 && point.lng < 126.45)) return "muan_airport";
+      if (text.includes("송정") || (point.lng > 126.75 && point.lng <= 126.83 && point.lat > 35.10)) return "gwangju_songjeong";
+      if (text.includes("전북") || text.includes("전주") || text.includes("군산") || point.lat > 35.5) return "jeonbuk_jeonju";
+      if (text.includes("광주") || (point.lat >= 35.08 && point.lat <= 35.22 && point.lng >= 126.75 && point.lng <= 127.0)) return "gwangju_area";
       return "default_area";
     }
 
     function renderSpotCards() {
-      const targetPt =
-        activeSpotTab === "waypoint"
-          ? waypointPoint || currentOptions.routePoints?.[1] || originPoint
-          : destinationPoint;
-
+      const targetPt = activeSpotTab === "waypoint" ? waypointPoint || currentOptions.routePoints?.[1] || originPoint : destinationPoint;
       const key = resolveSpotCategoryKey(targetPt);
       const list = LOCAL_SPOTS_DB[key] || LOCAL_SPOTS_DB.default_area;
       const catClassMap = { food: "cat-food", cafe: "cat-cafe", tour: "cat-tour" };
-
-      document.getElementById("spotListGrid").innerHTML = list
-        .map((item) => {
-          const blogUrl = `https://search.naver.com/search.naver?where=blog&query=${encodeURIComponent(item.blogQuery)}`;
-          return `
-            <article class="spot-card">
-              <div>
-                <span class="spot-cat ${catClassMap[item.cat]}">${item.catName} · ${targetPt.name}</span>
-                <h4>${item.title}</h4>
-                <p>${item.desc}</p>
-              </div>
-              <div>
-                <div class="spot-foot">${item.foot}</div>
-                <a class="blog-link-btn" href="${blogUrl}" target="_blank" rel="noopener noreferrer">
-                  📝 네이버 블로그 후기 보기 ↗
-                </a>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+      document.getElementById("spotListGrid").innerHTML = list.map((item) => {
+        const blogUrl = `https://search.naver.com/search.naver?where=blog&query=${encodeURIComponent(item.blogQuery)}`;
+        return `<article class="spot-card"><div><span class="spot-cat ${catClassMap[item.cat]}">${item.catName} · ${targetPt.name}</span><h4>${item.title}</h4><p>${item.desc}</p></div><div><div class="spot-foot">${item.foot}</div><a class="blog-link-btn" href="${blogUrl}" target="_blank" rel="noopener noreferrer">📝 네이버 블로그 후기 보기 ↗</a></div></article>`;
+      }).join("");
     }
 
     function initMap() {
       if (typeof naver === "undefined" || !naver.maps) return;
-
-      map = new naver.maps.Map("map", {
-        center: new naver.maps.LatLng(35.06, 126.64),
-        zoom: 9,
-        mapTypeControl: true
-      });
-
-      naver.maps.Event.addListener(map, "click", function (e) {
-        const lat = e.coord.lat();
-        const lng = e.coord.lng();
-        reverseAndSetLocation(activeTargetMode, lat, lng);
-      });
-
+      map = new naver.maps.Map("map", { center: new naver.maps.LatLng(35.06, 126.64), zoom: 9, mapTypeControl: true });
+      naver.maps.Event.addListener(map, "click", function (e) { reverseAndSetLocation(activeTargetMode, e.coord.lat(), e.coord.lng()); });
       refreshAll();
     }
 
     function reverseAndSetLocation(mode, lat, lng) {
       if (typeof naver !== "undefined" && naver.maps && naver.maps.Service) {
-        naver.maps.Service.reverseGeocode(
-          {
-            coords: new naver.maps.LatLng(lat, lng),
-            orders: [naver.maps.Service.OrderType.ROAD_ADDR, naver.maps.Service.OrderType.ADDR].join(",")
-          },
-          function (status, response) {
-            const coordFallback = `위도 ${lat.toFixed(4)}, 경도 ${lng.toFixed(4)}`;
-            let fullAddress = coordFallback;
-            let shortName = `선택 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
-
-            if (status === naver.maps.Service.Status.OK && response.v2 && response.v2.address) {
-              const r = response.v2.address;
-              fullAddress = r.roadAddress || r.jibunAddress || coordFallback;
-              shortName = r.roadAddress || r.jibunAddress || shortName;
-            }
-            setLocationByMode(mode, { name: shortName, address: fullAddress, lat, lng });
+        naver.maps.Service.reverseGeocode({ coords: new naver.maps.LatLng(lat, lng), orders: [naver.maps.Service.OrderType.ROAD_ADDR, naver.maps.Service.OrderType.ADDR].join(",") }, function (status, response) {
+          const coordFallback = `위도 ${lat.toFixed(4)}, 경도 ${lng.toFixed(4)}`;
+          let fullAddress = coordFallback, shortName = `선택 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+          if (status === naver.maps.Service.Status.OK && response.v2 && response.v2.address) {
+            const r = response.v2.address;
+            fullAddress = r.roadAddress || r.jibunAddress || coordFallback;
+            shortName = r.roadAddress || r.jibunAddress || shortName;
           }
-        );
-      } else {
-        setLocationByMode(mode, {
-          name: `선택 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
-          address: `위도 ${lat.toFixed(4)}, 경도 ${lng.toFixed(4)}`,
-          lat,
-          lng
+          setLocationByMode(mode, { name: shortName, address: fullAddress, lat, lng });
         });
+      } else {
+        setLocationByMode(mode, { name: `선택 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`, address: `위도 ${lat.toFixed(4)}, 경도 ${lng.toFixed(4)}`, lat, lng });
       }
     }
 
-    function clearMapOverlays() {
-      markers.forEach((m) => m.setMap(null));
-      markers = [];
-      if (polyline) {
-        polyline.setMap(null);
-        polyline = null;
-      }
-    }
-
+    function clearMapOverlays() { markers.forEach((m) => m.setMap(null)); markers = []; if (polyline) { polyline.setMap(null); polyline = null; } }
     function addMarker(lat, lng, title, color) {
       if (!map) return;
-      const marker = new naver.maps.Marker({
-        position: new naver.maps.LatLng(lat, lng),
-        map,
-        title,
-        icon: {
-          content: `<div style="background:${color};color:#fff;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,0.28);white-space:nowrap;">${title}</div>`,
-          anchor: new naver.maps.Point(28, 15)
-        }
-      });
-      markers.push(marker);
+      markers.push(new naver.maps.Marker({ position: new naver.maps.LatLng(lat, lng), map, title, icon: { content: `<div style="background:${color};color:#fff;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,0.28);white-space:nowrap;">${title}</div>`, anchor: new naver.maps.Point(28, 15) } }));
     }
 
     function renderMap() {
       if (!map || !currentOptions.routePoints) return;
       clearMapOverlays();
-
       const pts = currentOptions.routePoints;
       let roadPath = [];
-
       for (let i = 0; i < pts.length - 1; i++) {
         const segPath = generateRoadWaypoints(pts[i], pts[i + 1]);
         if (i > 0) segPath.shift();
         roadPath = roadPath.concat(segPath);
       }
-
-      const strokeColor =
-        vehicleType === "car"
-          ? "#0284c7"
-          : selectedCompareMode === "fast"
-          ? "#2563eb"
-          : selectedCompareMode === "walk"
-          ? "#7c3aed"
-          : "#0d9488";
-
-      polyline = new naver.maps.Polyline({
-        map,
-        path: roadPath,
-        strokeColor,
-        strokeWeight: 6,
-        strokeOpacity: 0.9
-      });
-
+      const strokeColor = vehicleType === "car" ? "#0284c7" : selectedCompareMode === "fast" ? "#2563eb" : selectedCompareMode === "walk" ? "#7c3aed" : "#0d9488";
+      polyline = new naver.maps.Polyline({ map, path: roadPath, strokeColor, strokeWeight: 6, strokeOpacity: 0.9 });
       addMarker(originPoint.lat, originPoint.lng, `출발: ${originPoint.name}`, "#0f172a");
-      if (pts.length === 3) {
-        addMarker(
-          pts[1].lat,
-          pts[1].lng,
-          `${currentOptions.isCustomWaypoint ? "경유" : "거점"}: ${pts[1].name}`,
-          "#d97706"
-        );
-      }
+      if (pts.length === 3) addMarker(pts[1].lat, pts[1].lng, `${currentOptions.isCustomWaypoint ? "경유" : "거점"}: ${pts[1].name}`, "#d97706");
       addMarker(destinationPoint.lat, destinationPoint.lng, `도착: ${destinationPoint.name}`, "#dc2626");
-
       const bounds = new naver.maps.LatLngBounds(roadPath[0], roadPath[roadPath.length - 1]);
       roadPath.forEach((ll) => bounds.extend(ll));
       map.fitBounds(bounds, { top: 60, right: 60, bottom: 60, left: 60 });
     }
 
     function renderSummary() {
-      const totalKm = waypointPoint
-        ? calcDistanceKm(originPoint.lat, originPoint.lng, waypointPoint.lat, waypointPoint.lng) +
-          calcDistanceKm(waypointPoint.lat, waypointPoint.lng, destinationPoint.lat, destinationPoint.lng)
-        : calcDistanceKm(originPoint.lat, originPoint.lng, destinationPoint.lat, destinationPoint.lng);
-
-      const viaHtml = waypointPoint
-        ? `<strong>${waypointPoint.name}</strong> (직접 지정)<span class="addr-sub">주소: ${waypointPoint.address || "-"}</span>`
-        : currentOptions.routePoints.length === 3
-        ? `<strong>${currentOptions.routePoints[1].name}</strong> (자동 환승 거점)`
-        : `<strong>${vehicleType === "car" ? "직접 도로 주행" : "연계 노선 연결"}</strong>`;
-
-      document.getElementById("routeSummaryBox").innerHTML = `
-        <div>① 출발지: <strong>${originPoint.name}</strong><span class="addr-sub">주소: ${originPoint.address || "-"}</span></div>
-        <div>② 경유/거점: ${viaHtml}</div>
-        <div>③ 최종 목적지: <strong>${destinationPoint.name}</strong><span class="addr-sub">주소: ${destinationPoint.address || "-"}</span></div>
-        <div>🚦 이동 수단: <strong>${vehicleType === "car" ? "🚗 자차·택시 (승용차)" : "🚌 대중교통 (버스·철도)"}</strong> · 예상 이동거리 약 <strong>${(totalKm * 1.28).toFixed(1)}km</strong></div>
-      `;
-
-      document.getElementById("compareSectionLabel").textContent =
-        vehicleType === "car"
-          ? "🚗 자차·택시 경로 기준 비교 (고속도로 vs 무료도로 vs 편한 길)"
-          : "🚌 대중교통 경로 기준 비교 (최단 시간 vs 최소 도보 vs 오르막 적게)";
-
-      document.getElementById("coordInfo").textContent =
-        `출발(${originPoint.lat.toFixed(3)}, ${originPoint.lng.toFixed(3)}) → 도착(${destinationPoint.lat.toFixed(3)}, ${destinationPoint.lng.toFixed(3)})`;
+      const totalKm = waypointPoint ? calcDistanceKm(originPoint.lat, originPoint.lng, waypointPoint.lat, waypointPoint.lng) + calcDistanceKm(waypointPoint.lat, waypointPoint.lng, destinationPoint.lat, destinationPoint.lng) : calcDistanceKm(originPoint.lat, originPoint.lng, destinationPoint.lat, destinationPoint.lng);
+      const viaHtml = waypointPoint ? `<strong>${waypointPoint.name}</strong> (직접 지정)<span class="addr-sub">주소: ${waypointPoint.address || "-"}</span>` : currentOptions.routePoints.length === 3 ? `<strong>${currentOptions.routePoints[1].name}</strong> (자동 환승 거점)` : `<strong>${vehicleType === "car" ? "직접 도로 주행" : "연계 노선 연결"}</strong>`;
+      document.getElementById("routeSummaryBox").innerHTML = `<div>① 출발지: <strong>${originPoint.name}</strong><span class="addr-sub">주소: ${originPoint.address || "-"}</span></div><div>② 경유/거점: ${viaHtml}</div><div>③ 최종 목적지: <strong>${destinationPoint.name}</strong><span class="addr-sub">주소: ${destinationPoint.address || "-"}</span></div><div>🚦 이동 수단: <strong>${vehicleType === "car" ? "🚗 자차·택시 (승용차)" : "🚌 대중교통 (버스·철도)"}</strong> · 예상 이동거리 약 <strong>${(totalKm * 1.28).toFixed(1)}km</strong></div>`;
+      document.getElementById("compareSectionLabel").textContent = vehicleType === "car" ? "🚗 자차·택시 경로 기준 비교 (고속도로 vs 무료도로 vs 편한 길)" : "🚌 대중교통 경로 기준 비교 (최단 시간 vs 최소 도보 vs 오르막 적게)";
+      document.getElementById("coordInfo").textContent = `출발(${originPoint.lat.toFixed(3)}, ${originPoint.lng.toFixed(3)}) → 도착(${destinationPoint.lat.toFixed(3)}, ${destinationPoint.lng.toFixed(3)})`;
     }
 
     function renderComparison() {
       const grid = document.getElementById("compareGrid");
-      const modes = ["fast", "walk", "flat"];
-
-      grid.innerHTML = modes
-        .map((key) => {
-          const opt = currentOptions[key];
-          const activeClass = key === selectedCompareMode ? "active" : "";
-          return `
-          <div class="compare-card ${activeClass}" data-mode="${key}">
-            <span class="mode-badge ${opt.badgeClass}">${opt.label}</span>
-            <div class="compare-time">${opt.totalTime}</div>
-            <div class="compare-sub">${vehicleType === "car" ? `예상비용 ${opt.fare}` : `도보 ${opt.walkMin} · ${opt.transfers}`}</div>
-            <div class="compare-sub">${opt.subMetric}</div>
-          </div>
-        `;
-        })
-        .join("");
-
+      grid.innerHTML = ["fast", "walk", "flat"].map((key) => {
+        const opt = currentOptions[key];
+        return `<div class="compare-card ${key === selectedCompareMode ? "active" : ""}" data-mode="${key}"><span class="mode-badge ${opt.badgeClass}">${opt.label}</span><div class="compare-time">${opt.totalTime}</div><div class="compare-sub">${vehicleType === "car" ? `예상비용 ${opt.fare}` : `도보 ${opt.walkMin} · ${opt.transfers}`}</div><div class="compare-sub">${opt.subMetric}</div></div>`;
+      }).join("");
       grid.querySelectorAll(".compare-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          selectedCompareMode = card.dataset.mode;
-          currentOptions = buildAllOptions();
-          renderComparison();
-          renderDetail();
-          renderFlightAlertAndSchedule();
-          renderMap();
-        });
+        card.addEventListener("click", () => { selectedCompareMode = card.dataset.mode; currentOptions = buildAllOptions(); renderComparison(); renderDetail(); renderFlightAlertAndSchedule(); renderMap(); });
       });
     }
 
     function renderDetail() {
       const opt = currentOptions[selectedCompareMode];
-      const pillClassMap = {
-        bus: "pill-bus",
-        car: "pill-car",
-        subway: "pill-subway",
-        walk: "pill-walk"
-      };
-
+      const pillClassMap = { bus: "pill-bus", car: "pill-car", subway: "pill-subway", walk: "pill-walk" };
       document.getElementById("routeDetailBox").innerHTML = `
-        <div class="metric-bars">
-          <div class="metric-item"><span>예상 시간·비용</span><strong>${opt.totalTime} / ${opt.fare}</strong></div>
-          <div class="metric-item"><span>${vehicleType === "car" ? "주차 후 도보" : "총 도보 시간"}</span><strong>${opt.walkMin}</strong></div>
-          <div class="metric-item"><span>핵심 특징</span><strong>${opt.subMetric}</strong></div>
-        </div>
-        <ul class="timeline">
-          ${opt.steps
-            .map(
-              (s) => `
-            <li>
-              <div class="step-meta">
-                <span class="transit-pill ${pillClassMap[s.type] || "pill-walk"}">${s.tag}</span>
-                <span class="step-dur">구간 ${s.dur}</span>
-                ${s.schedule ? `<span class="schedule-note">${s.schedule}</span>` : ""}
-              </div>
-              <div>${s.text}</div>
-            </li>
-          `
-            )
-            .join("")}
-        </ul>
-        <a class="naver-dir-btn" href="${buildNaverDirectionsUrl()}" target="_blank" rel="noopener noreferrer">
-          🗺️ 실제 네이버 지도 길찾기에서 실시간 버스·배차 확인하기 ↗
-        </a>
+        <div class="metric-bars"><div class="metric-item"><span>예상 시간·비용</span><strong>${opt.totalTime} / ${opt.fare}</strong></div><div class="metric-item"><span>${vehicleType === "car" ? "주차 후 도보" : "총 도보 시간"}</span><strong>${opt.walkMin}</strong></div><div class="metric-item"><span>핵심 특징</span><strong>${opt.subMetric}</strong></div></div>
+        <ul class="timeline">${opt.steps.map((s) => `<li><div class="step-meta"><span class="transit-pill ${pillClassMap[s.type] || "pill-walk"}">${s.tag}</span><span class="step-dur">구간 ${s.dur}</span>${s.schedule ? `<span class="schedule-note">${s.schedule}</span>` : ""}</div><div>${s.text}</div></li>`).join("")}</ul>
+        <a class="naver-dir-btn" href="${buildNaverDirectionsUrl()}" target="_blank" rel="noopener noreferrer">🗺️ 실제 네이버 지도 길찾기에서 실시간 버스·배차 확인하기 ↗</a>
       `;
     }
 
-    function refreshAll() {
-      currentOptions = buildAllOptions();
-      renderSummary();
-      renderComparison();
-      renderDetail();
-      renderFlightAlertAndSchedule();
-      renderSpotCards();
-      renderMap();
-    }
-
-    function setLocationByMode(mode, placeObj) {
-      if (mode === "origin") originPoint = { ...placeObj };
-      else if (mode === "waypoint") waypointPoint = { ...placeObj };
-      else if (mode === "destination") destinationPoint = { ...placeObj };
-      refreshAll();
-    }
-
-    function matchKnownPlace(query) {
-      const normalized = query.replace(/\s+/g, "");
-      for (const item of KNOWN_PLACES) {
-        if (item.keywords.some((kw) => normalized.includes(kw.replace(/\s+/g, "")))) {
-          return item;
-        }
-      }
-      return null;
-    }
+    function refreshAll() { currentOptions = buildAllOptions(); renderSummary(); renderComparison(); renderDetail(); renderFlightAlertAndSchedule(); renderSpotCards(); renderMap(); }
+    function setLocationByMode(mode, placeObj) { if (mode === "origin") originPoint = { ...placeObj }; else if (mode === "waypoint") waypointPoint = { ...placeObj }; else if (mode === "destination") destinationPoint = { ...placeObj }; refreshAll(); }
+    function matchKnownPlace(query) { const n = query.replace(/\s+/g, ""); for (const item of KNOWN_PLACES) if (item.keywords.some((kw) => n.includes(kw.replace(/\s+/g, "")))) return item; return null; }
 
     function handleSearch() {
       const query = document.getElementById("locationInput").value.trim();
       if (!query) return;
-
       const known = matchKnownPlace(query);
-      if (known) {
-        setLocationByMode(activeTargetMode, known);
-        return;
-      }
-
+      if (known) { setLocationByMode(activeTargetMode, known); return; }
       if (typeof naver !== "undefined" && naver.maps && naver.maps.Service) {
         naver.maps.Service.geocode({ query }, function (status, response) {
           if (status === naver.maps.Service.Status.OK && response.v2.addresses.length > 0) {
             const addr = response.v2.addresses[0];
-            const roadOrJibun = addr.roadAddress || addr.jibunAddress || query;
-            setLocationByMode(activeTargetMode, {
-              name: query,
-              address: roadOrJibun,
-              lat: parseFloat(addr.y),
-              lng: parseFloat(addr.x)
-            });
-          } else {
-            alert("주소를 찾지 못했습니다. '무안국제공항', '전라북도청' 같은 장소명이나 도로명 주소를 입력해 주세요.");
-          }
+            setLocationByMode(activeTargetMode, { name: query, address: addr.roadAddress || addr.jibunAddress || query, lat: parseFloat(addr.y), lng: parseFloat(addr.x) });
+          } else alert("주소를 찾지 못했습니다. '무안국제공항', '전라북도청' 같은 장소명이나 도로명 주소를 입력해 주세요.");
         });
       }
     }
 
-    document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        vehicleType = btn.dataset.vehicle;
-        refreshAll();
-      });
-    });
-
-    document.querySelectorAll(".scenario-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".scenario-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        const sc = SCENARIOS[btn.dataset.sc];
-        if (!sc) return;
-        vehicleType = sc.vehicle;
-        document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.vehicle === vehicleType);
-        });
-
-        originPoint = { ...sc.origin };
-        waypointPoint = sc.waypoint ? { ...sc.waypoint } : null;
-        destinationPoint = { ...sc.destination };
-        selectedCompareMode = sc.compareMode;
-
-        document.getElementById("flightTimeInput").value = sc.flightTime;
-        document.getElementById("flightTypeSelect").value = sc.flightType;
-        document.getElementById("stopDurationSelect").value = sc.stopDuration;
-        refreshAll();
-      });
-    });
-
-    document.querySelectorAll("#targetModeGroup .target-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#targetModeGroup .target-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeTargetMode = btn.dataset.target;
-
-        const labelMap = {
-          origin: "현재 입력/지도 클릭 대상: ① 출발지",
-          waypoint: "현재 입력/지도 클릭 대상: ② 경유지",
-          destination: "현재 입력/지도 클릭 대상: ③ 최종 목적지"
-        };
-        document.getElementById("activeTargetLabel").textContent = labelMap[activeTargetMode];
-      });
-    });
-
-    document.getElementById("applySearchBtn").addEventListener("click", handleSearch);
-    document.getElementById("locationInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleSearch();
-    });
-
-    document.getElementById("clearWaypointBtn").addEventListener("click", () => {
-      waypointPoint = null;
+    document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); vehicleType = btn.dataset.vehicle; refreshAll(); }));
+    document.querySelectorAll(".scenario-btn").forEach((btn) => btn.addEventListener("click", () => {
+      document.querySelectorAll(".scenario-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
+      const sc = SCENARIOS[btn.dataset.sc]; if (!sc) return;
+      vehicleType = sc.vehicle;
+      document.querySelectorAll("#vehicleToggle .vehicle-btn").forEach((b) => b.classList.toggle("active", b.dataset.vehicle === vehicleType));
+      originPoint = { ...sc.origin }; waypointPoint = sc.waypoint ? { ...sc.waypoint } : null; destinationPoint = { ...sc.destination }; selectedCompareMode = sc.compareMode;
+      document.getElementById("flightTimeInput").value = sc.flightTime; document.getElementById("flightTypeSelect").value = sc.flightType; document.getElementById("stopDurationSelect").value = sc.stopDuration;
       refreshAll();
-    });
-
+    }));
+    document.querySelectorAll("#targetModeGroup .target-btn").forEach((btn) => btn.addEventListener("click", () => {
+      document.querySelectorAll("#targetModeGroup .target-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); activeTargetMode = btn.dataset.target;
+      const labelMap = { origin: "현재 입력/지도 클릭 대상: ① 출발지", waypoint: "현재 입력/지도 클릭 대상: ② 경유지", destination: "현재 입력/지도 클릭 대상: ③ 최종 목적지" };
+      document.getElementById("activeTargetLabel").textContent = labelMap[activeTargetMode];
+    }));
+    document.getElementById("applySearchBtn").addEventListener("click", handleSearch);
+    document.getElementById("locationInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleSearch(); });
+    document.getElementById("clearWaypointBtn").addEventListener("click", () => { waypointPoint = null; refreshAll(); });
     document.getElementById("flightTimeInput").addEventListener("change", renderFlightAlertAndSchedule);
     document.getElementById("flightTypeSelect").addEventListener("change", renderFlightAlertAndSchedule);
     document.getElementById("stopDurationSelect").addEventListener("change", renderFlightAlertAndSchedule);
+    document.getElementById("addPackBtn").addEventListener("click", () => { const inp = document.getElementById("packInput"); addPackingFromText(inp.value); inp.value = ""; });
+    document.getElementById("packInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { const inp = document.getElementById("packInput"); addPackingFromText(inp.value); inp.value = ""; } });
+    document.querySelectorAll(".pack-tag-btn").forEach((btn) => btn.addEventListener("click", () => addPackingFromText(btn.dataset.pack)));
+    document.querySelectorAll("#spotTabs .tab-btn").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll("#spotTabs .tab-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); activeSpotTab = btn.dataset.spot; renderSpotCards(); }));
 
-    document.getElementById("addPackBtn").addEventListener("click", () => {
-      const inp = document.getElementById("packInput");
-      addPackingFromText(inp.value);
-      inp.value = "";
+    document.getElementById("msFlagModeBtn").addEventListener("click", (e) => {
+      msFlagMode = !msFlagMode;
+      e.currentTarget.classList.toggle("active", msFlagMode);
+      e.currentTarget.textContent = msFlagMode ? "🚩 깃발 모드: ON" : "🚩 깃발 모드: OFF";
     });
-
-    document.getElementById("packInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const inp = document.getElementById("packInput");
-        addPackingFromText(inp.value);
-        inp.value = "";
-      }
-    });
-
-    document.querySelectorAll(".pack-tag-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        addPackingFromText(btn.dataset.pack);
-      });
-    });
-
-    document.querySelectorAll("#spotTabs .tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#spotTabs .tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeSpotTab = btn.dataset.spot;
-        renderSpotCards();
-      });
-    });
+    document.getElementById("msResetBtn").addEventListener("click", msInitGame);
 
     renderChecklist();
+    msInitGame();
     window.addEventListener("load", initMap);
   </script>
 </body>
